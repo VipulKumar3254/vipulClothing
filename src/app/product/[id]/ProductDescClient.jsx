@@ -23,6 +23,7 @@ export default function ProductDescClient({ product }) {
   const colors = Array.isArray(product.color) && product.color.length ? product.color : fallbackColors;
   const sizes = Array.isArray(product.sizes) && product.sizes.length ? product.sizes : fallbackSizes;
   const [purchase, setPurchase] = useState(() => ({ color: colors[0] || "Cocoa Brown", size: "", quantity: 1 }));
+  const [bagState, setBagState] = useState("idle"); // idle | adding | added
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
   const [selectedColor, setSelectedColor] = useState(colors[0] || "Cocoa Brown");
   const [pinCode, setPinCode] = useState("");
@@ -48,6 +49,7 @@ export default function ProductDescClient({ product }) {
   };
   const addToCart = async () => {
     if (!validate()) return;
+    setBagState("adding");
     try {
       const item = purchaseSet();
       const ref = doc(db, `users/${user.uid}/cart`, product.id);
@@ -56,7 +58,9 @@ export default function ProductDescClient({ product }) {
         await setDoc(ref, { ...existing.data(), quantity: (Number(existing.data().quantity) || 1) + item.quantity });
       } else await setDoc(ref, item);
       toast.success("Added to bag");
-    } catch (error) { console.error("Unable to add item to cart", error); toast.error("Could not add item to bag"); }
+      setBagState("added");
+      setTimeout(() => setBagState("idle"), 1800);
+    } catch (error) { console.error("Unable to add item to cart", error); toast.error("Could not add item to bag"); setBagState("idle"); }
   };
   const buyNow = () => {
     if (!validate()) return;
@@ -128,7 +132,7 @@ export default function ProductDescClient({ product }) {
         <div className="store-detail-option store-detail-color-option"><div className="store-detail-option-heading"><label>Colorway:</label><span>{selectedColor || colors[0]}</span><small>4 hand-dyed tones</small></div><div className="store-detail-swatches">{colors.slice(0,4).map((color,index)=><button key={`${color}-${index}`} type="button" aria-label={color} title={color} className={selectedColor===color?"active":""} style={{"--swatch-color":colorValues[color.toLowerCase()] || colorValues[color.toLowerCase().replace(/\s+.*/, "")] || "#c8c8c0"}} onClick={()=>setColor(color,index)}/>)}</div></div>
         <div className="store-detail-option store-detail-size-option"><div className="store-detail-option-heading"><label>Select size (chest inches):</label><button type="button" className="store-size-guide" onClick={()=>toast("Size & fit guide will be available soon.")}>⌑ &nbsp; SIZE &amp; FIT GUIDE</button></div><div className="store-detail-sizes">{sizes.slice(0,5).map((size,index)=><button type="button" key={`${size}-${index}`} className={purchase.size===size?"active":""} onClick={()=>setPurchase((current)=>({...current,size}))}><b>{size}</b><small>{["38 in","40 in","42 in","44 in","46 in"][index]}</small>{index===1&&<i>POPULAR</i>}{index===3&&<i>ONLY 2</i>}</button>)}</div><p className="store-fit-note">Model is 6’1” wearing size L for an easy resort silhouette.</p></div>
         <div className="store-detail-delivery"><div className="store-detail-delivery-heading"><b>⌖ &nbsp; CHECK DELIVERY &amp; COD AVAILABILITY</b><span>SONIPAT HUB</span></div><form onSubmit={checkDelivery}><input aria-label="Pincode" inputMode="numeric" maxLength={6} placeholder="Enter 6-digit Pincode" value={pinCode} onChange={(event)=>setPinCode(event.target.value.replace(/\D/g,""))}/><button type="submit">VERIFY</button></form>{deliveryMessage&&<small className="store-delivery-result">{deliveryMessage}</small>}<p>♧ &nbsp; Delivering to Delhi NCR in <b>24–48 hours</b>. Free shipping on this drop.</p></div>
-        <div className="store-detail-actions"><div className="store-detail-quantity"><button type="button" aria-label="Decrease quantity" onClick={()=>setPurchase((current)=>({...current,quantity:Math.max(1,(current.quantity||1)-1)}))}>−</button><b>{purchase.quantity||1}</b><button type="button" aria-label="Increase quantity" onClick={()=>setPurchase((current)=>({...current,quantity:(current.quantity||1)+1}))}>+</button></div><button type="button" className="store-detail-add-button" onClick={addToCart}>♧ &nbsp; ADD TO BAG · ₹{formatPrice(price)}</button><button type="button" className="store-detail-save-button" onClick={saveWishlist} aria-label="Save to wishlist">♡</button></div>
+        <div className="store-detail-actions"><div className="store-detail-quantity"><button type="button" aria-label="Decrease quantity" onClick={()=>setPurchase((current)=>({...current,quantity:Math.max(1,(current.quantity||1)-1)}))}>−</button><b>{purchase.quantity||1}</b><button type="button" aria-label="Increase quantity" onClick={()=>setPurchase((current)=>({...current,quantity:(current.quantity||1)+1}))}>+</button></div><button type="button" className={`store-detail-add-button ${bagState === "adding" ? "is-adding" : bagState === "added" ? "is-added" : ""}`} onClick={addToCart} disabled={bagState === "adding"} aria-live="polite">{bagState === "added" ? <><span className="bag-check">✓</span> &nbsp; ADDED TO BAG</> : bagState === "adding" ? <>ADDING…</> : <>♧ &nbsp; ADD TO BAG · ₹{formatPrice(price)}</>}</button><button type="button" className="store-detail-save-button" onClick={saveWishlist} aria-label="Save to wishlist">♡</button></div>
         <button type="button" className="store-detail-buy-button" onClick={buyNow}>INSTANT ATELIER CHECKOUT (COD / UPI) &nbsp; ↗</button>
         <div className="store-detail-traits"><div><b>↺</b><span><strong>7-DAY FREE EXCHANGE</strong><small>Hassle-free doorstep swap</small></span></div><div><b>₹</b><span><strong>CASH ON DELIVERY</strong><small>Pay when delivered</small></span></div><div><b>✳</b><span><strong>100% GENUINE CRAFT</strong><small>Preshrunk loom guarantee</small></span></div><div><b>⌂</b><span><strong>DIRECT ATELIER PRICE</strong><small>Zero retail middleman cut</small></span></div></div>
         <div className="store-detail-accordions">{[["fabric","Fabric, Loom & Craft Details"],["measure","Measurement Matrix (Inches)"],["origin","7-Day Doorstep Exchange & Origin"]].map(([key,label])=><div key={key}><button type="button" aria-expanded={openDetails===key} onClick={()=>setOpenDetails(openDetails===key?"":key)}>{label}<span>{openDetails===key?"⌃":"⌄"}</span></button>{openDetails===key&&<p>{key==="fabric"?productDescription:key==="measure"?"Size S: 38 in · M: 40 in · L: 42 in · XL: 44 in · XXL: 46 in. Measurements are garment chest circumference.":"Made with care at the Kumar Fashion atelier in Sonipat. Includes a 7-day doorstep exchange for eligible items."}</p>}</div>)}</div>

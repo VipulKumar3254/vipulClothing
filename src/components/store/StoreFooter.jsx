@@ -1,13 +1,49 @@
 import Link from "next/link";
+import FooterNewsletter from "./FooterNewsletter";
 
 const categories = [["Jackets", "/jackets"], ["Jeans", "/jeans-for-men"], ["Shirts", "/shirts-for-men"], ["T-Shirts", "/tshirts-for-men"], ["Joggers", "/joggers-for-men"]];
 export default function StoreFooter() {
   return <footer className="store-footer">
-    <div className="store-footer-grid">
-      <div className="store-footer-brand"><Link href="/" className="store-footer-wordmark">KUMAR<span>FASHION STORE</span></Link><p>Everyday essentials, made for your way.</p><Link href="/contact" className="store-footer-contact">Get in touch <span>↗</span></Link></div>
-      <div><h3>Products &amp; Services</h3>{categories.map(([label, href]) => <Link key={href} href={href}>{label}</Link>)}</div>
-      <div><h3>About Us</h3><Link href="/newArrivals">New arrivals</Link><Link href="/allDeals">Today’s deals</Link><Link href="/about">Our story</Link><Link href="/contact">Contact</Link></div>
-      <div className="store-footer-address"><h3>Our Store</h3><p>Gyaspur, Sonipat<br/>Haryana, India</p><a href="mailto:vipulkumar3254@gmail.com">vipulkumar3254@gmail.com</a><a href="tel:+918307949189">+91 83079 49189</a></div>
+    <div className="sf-desktop">
+      <div className="sf-brand">
+        <Link href="/" className="sf-wordmark">KUMAR FASHION STORE</Link>
+        <p>Balancing high-fashion print sensibilities with tactile contemporary craftsmanship. Elevated apparel tailored for timeless architectural posture and modern metropolitan ease.</p>
+        <div className="sf-address">
+          <h4>Sonipat Flagship Atelier</h4>
+          <span>Gyaspur, Sonipat, Haryana 131001, India</span>
+          <span><a href="mailto:vipulkumar3254@gmail.com">vipulkumar3254@gmail.com</a> | <a href="tel:+918307949189">+91 83079 49189</a></span>
+        </div>
+      </div>
+      <div className="sf-col">
+        <h4>Catalog Wardrobe</h4>
+        <Link href="/jackets">Tailored Jackets</Link>
+        <Link href="/jeans-for-men">Raw &amp; Selvedge Jeans</Link>
+        <Link href="/shirts-for-men">Artisanal Shirts</Link>
+        <Link href="/tshirts-for-men">Luxury Heavyweight Tees</Link>
+        <Link href="/joggers-for-men">Structured Joggers</Link>
+        <Link href="/newArrivals">Summer ’25 Capsule</Link>
+      </div>
+      <div className="sf-col">
+        <h4>Client Concierge</h4>
+        <Link href="/orders">Track Consignment</Link>
+        <Link href="/contact">Bespoke Appointments</Link>
+        <Link href="/termsConditions">Shipping &amp; Returns</Link>
+        <Link href="/about">Garment Care Protocol</Link>
+        <Link href="/contact">Atelier Inquiries</Link>
+      </div>
+      <div className="sf-col sf-news">
+        <h4>Dispatch Gazette</h4>
+        <p>Receive private invitations to preview seasonal drops and archival capsule releases.</p>
+        <FooterNewsletter />
+      </div>
+    </div>
+    <div className="sf-bottom">
+      <span>© {new Date().getFullYear()} Kumar Fashion Store. All Rights Reserved. Mastercrafted in Sonipat.</span>
+      <div>
+        <Link href="/privacyPolicy">Privacy Policy</Link>
+        <Link href="/termsConditions">Terms of Service</Link>
+        <Link href="/about">Ethical Charter</Link>
+      </div>
     </div>
     <div className="store-footer-mobile">
       <div className="store-footer-intro"><Link href="/" className="store-footer-wordmark">Kumar Fashion</Link></div>

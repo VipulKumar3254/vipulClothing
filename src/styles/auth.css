@@ -90,3 +90,11 @@
 .auth-mobile-help>small{font-size:11px}
 .auth-mobile-help a{font-size:11px;letter-spacing:.05em;text-transform:uppercase}
 }
+
+/* OTP resend / change-number row */
+.auth-otp-actions{display:flex;justify-content:space-between;gap:12px;margin-top:8px}
+.auth-otp-actions button{padding:0;border:0;background:none;color:#745b22;font:500 12px/18px var(--store-sans);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.auth-otp-actions button:disabled{color:#85877f;text-decoration:none;cursor:default}
+.auth-input-wrap input[readonly]{color:#75786e}
+/* invisible reCAPTCHA: no reserved box */
+.auth-recaptcha{min-height:0;margin:0}

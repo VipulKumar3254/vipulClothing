@@ -51,6 +51,20 @@ function firebaseMessage(error) {
       "Too many attempts. Please wait a little and try again.",
     "auth/popup-closed-by-user":
       "The sign-in window was closed before completion.",
+    "auth/invalid-verification-code":
+      "That code doesn’t match. Check the 6-digit code from your SMS and try again.",
+    "auth/code-expired":
+      "That code has expired. Tap “Resend code” to get a new one.",
+    "auth/missing-verification-code": "Enter the 6-digit code from your SMS.",
+    "auth/missing-phone-number": "Enter your mobile number first.",
+    "auth/captcha-check-failed":
+      "The security check failed. Please try sending the code again.",
+    "auth/quota-exceeded":
+      "We’ve hit the SMS limit for now. Please sign in with your password instead.",
+    "auth/network-request-failed":
+      "Network problem. Check your connection and try again.",
+    "auth/session-expired":
+      "This verification expired. Tap “Resend code” to get a new one.",
     "auth/unauthorized-domain":
       "This website is not yet enabled for Firebase sign-in. Add its domain in Firebase Authentication settings.",
   };
@@ -79,13 +93,32 @@ export default function StoreAuthPage({ mode: initialMode }) {
   const captcha = useRef(null);
   const verifier = useRef(null);
 
+  const [resendIn, setResendIn] = useState(0);
+
+  // Clear the reCAPTCHA only when the page unmounts (not whenever the photo changes)
   useEffect(
     () => () => {
-      verifier.current?.clear();
+      try {
+        verifier.current?.clear();
+      } catch {}
+      verifier.current = null;
+    },
+    [],
+  );
+
+  useEffect(
+    () => () => {
       if (photoUrl.startsWith("blob:")) URL.revokeObjectURL(photoUrl);
     },
     [photoUrl],
   );
+
+  // Resend cooldown countdown
+  useEffect(() => {
+    if (resendIn <= 0) return;
+    const id = setTimeout(() => setResendIn((v) => v - 1), 1000);
+    return () => clearTimeout(id);
+  }, [resendIn]);
 
   useEffect(() => setMode(initialMode), [initialMode]);
 
@@ -207,33 +240,58 @@ export default function StoreAuthPage({ mode: initialMode }) {
     }
   };
 
+  const resetVerifier = () => {
+    try {
+      verifier.current?.clear();
+    } catch {}
+    verifier.current = null;
+  };
+
+  // Always build a fresh invisible verifier: a used or stale one can't be reused
   const getRecaptcha = () => {
     if (!captcha.current)
       throw new Error(
-        "The phone verification box is not ready. Refresh the page and try again.",
+        "The phone verification is not ready. Refresh the page and try again.",
       );
-    if (!verifier.current)
-      verifier.current = new RecaptchaVerifier(auth, captcha.current, {
-        size: "normal",
-      });
+    resetVerifier();
+    captcha.current.innerHTML = "";
+    verifier.current = new RecaptchaVerifier(auth, captcha.current, {
+      size: "invisible",
+    });
     return verifier.current;
+  };
+
+  // Returns an E.164 number, or null when the input isn't a valid mobile number
+  const toE164 = (raw) => {
+    const value = raw.replace(/[\s()-]/g, "");
+    if (value.startsWith("+"))
+      return /^\+[1-9]\d{9,14}$/.test(value) ? value : null;
+    let digits = value.replace(/^0+/, "");
+    if (/^91[6-9]\d{9}$/.test(digits)) digits = digits.slice(2);
+    return /^[6-9]\d{9}$/.test(digits) ? `+91${digits}` : null;
+  };
+
+  const resetOtpFlow = () => {
+    resetVerifier();
+    setOtpSent(false);
+    setVerification(null);
+    setOtp("");
+    setResendIn(0);
   };
 
   const sendOtp = async () => {
     setError("");
     setNotice("");
-    const normalizedPhone = form.phone.replace(/[\s()-]/g, "");
-    const phoneNumber = normalizedPhone.startsWith("+")
-      ? normalizedPhone
-      : `+91${normalizedPhone}`;
-    if (!/^\+\d{10,15}$/.test(phoneNumber)) {
-      setError("Enter a valid mobile number, including country code.");
+    const phoneNumber = toE164(form.phone);
+    if (!phoneNumber) {
+      setError(
+        "Enter a valid 10-digit mobile number (or include your country code, like +1…).",
+      );
       return;
     }
     setLoading(true);
     try {
       const appVerifier = getRecaptcha();
-      await appVerifier.render();
       const confirmation = await signInWithPhoneNumber(
         auth,
         phoneNumber,
@@ -241,15 +299,20 @@ export default function StoreAuthPage({ mode: initialMode }) {
       );
       setVerification(confirmation);
       setOtpSent(true);
-      setNotice("A verification code has been sent to your phone.");
+      setOtp("");
+      setResendIn(30);
+      setNotice(`We’ve sent a 6-digit code to ${phoneNumber}.`);
     } catch (err) {
       console.error("OTP request failed:", err);
-      verifier.current?.clear();
-      verifier.current = null;
+      resetVerifier();
       setError(
         err?.code === "auth/operation-not-allowed"
           ? "Phone sign-in is not enabled for this Firebase project yet. Please contact the store administrator."
-          : firebaseMessage(err),
+          : err?.code === "auth/invalid-app-credential"
+            ? ["localhost", "127.0.0.1"].includes(window.location.hostname)
+              ? "Firebase rejected the phone verification (INVALID_APP_CREDENTIAL) even though the reCAPTCHA passed. This is a Firebase project setting, not a code problem — check Phone sign-in, billing (Blaze), SMS region policy and reCAPTCHA settings in the Firebase console."
+              : `Firebase couldn’t verify the security check from “${window.location.hostname}”. Refresh and try again. If it keeps failing, add this address under Authentication → Settings → Authorized domains in the Firebase console.`
+            : firebaseMessage(err),
       );
     } finally {
       setLoading(false);
@@ -259,11 +322,17 @@ export default function StoreAuthPage({ mode: initialMode }) {
   const verifyOtp = async (event) => {
     event.preventDefault();
     setError("");
+    setNotice("");
+    const code = otp.trim();
+    if (!/^\d{6}$/.test(code)) {
+      setError("Enter the 6-digit code from your SMS.");
+      return;
+    }
     setLoading(true);
     try {
       if (!verification)
         throw new Error("Request a new verification code to continue.");
-      const result = await verification.confirm(otp.trim());
+      const result = await verification.confirm(code);
       await setSignedInUser(result.user);
     } catch (err) {
       console.error("OTP verification failed:", err);
@@ -275,6 +344,12 @@ export default function StoreAuthPage({ mode: initialMode }) {
     } finally {
       setLoading(false);
     }
+  };
+
+  const changeNumber = () => {
+    resetOtpFlow();
+    setError("");
+    setNotice("");
   };
 
   const handlePasswordLogin = async (event) => {
@@ -475,6 +550,7 @@ export default function StoreAuthPage({ mode: initialMode }) {
                       placeholder="98765 43210"
                       value={form.phone}
                       onChange={updateField}
+                      readOnly={otpSent}
                       required
                     />
                   </div>
@@ -489,9 +565,26 @@ export default function StoreAuthPage({ mode: initialMode }) {
                         maxLength={6}
                         placeholder="Enter 6-digit code"
                         value={otp}
-                        onChange={(e) => setOtp(e.target.value)}
+                        onChange={(e) =>
+                          setOtp(e.target.value.replace(/\D/g, "").slice(0, 6))
+                        }
+                        autoFocus
                         required
                       />
+                      <div className="auth-otp-actions">
+                        <button
+                          type="button"
+                          onClick={sendOtp}
+                          disabled={loading || resendIn > 0}
+                        >
+                          {resendIn > 0
+                            ? `Resend code in ${resendIn}s`
+                            : "Resend code"}
+                        </button>
+                        <button type="button" onClick={changeNumber}>
+                          Change number
+                        </button>
+                      </div>
                     </div>
                   )}
                   <div className="auth-mode-switch">
@@ -499,8 +592,9 @@ export default function StoreAuthPage({ mode: initialMode }) {
                       type="button"
                       onClick={() => {
                         setAuthMode("email");
-                        setOtpSent(false);
+                        resetOtpFlow();
                         setError("");
+                        setNotice("");
                       }}
                     >
                       ♧ &nbsp; Sign in with password instead
@@ -521,7 +615,7 @@ export default function StoreAuthPage({ mode: initialMode }) {
                       ? "Please wait…"
                       : otpSent
                         ? "Verify & Sign In"
-                        : "Request 4-Digit Login OTP"}
+                        : "Send Verification Code"}
                     <span>→</span>
                   </button>
                 </form>
@@ -534,6 +628,7 @@ export default function StoreAuthPage({ mode: initialMode }) {
                       onClick={() => {
                         setAuthMode("phone");
                         setError("");
+                        setNotice("");
                       }}
                     >
                       Use phone OTP
@@ -583,11 +678,11 @@ export default function StoreAuthPage({ mode: initialMode }) {
               {socials}
             </div>
             <div className="auth-login-assurance">
-              <span>♙ &nbsp;256-Bit Encrypted Session</span>
+              {/* <span>♙ &nbsp;256-Bit Encrypted Session</span> */}
               <Link href="/termsConditions">Store Terms &amp; Privacy</Link>
-              <span>
+              {/* <span>
                 Sonipat Tailoring Concierge: <b>+91 83079 49189</b>
-              </span>
+              </span> */}
             </div>
           </section>
           <div className="auth-login-benefits">

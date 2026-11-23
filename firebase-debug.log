@@ -1,0 +1,897 @@
+[debug] [2026-11-18T13:02:59.922Z] ----------------------------------------------------------------------
+[debug] [2026-11-18T13:02:59.923Z] Command:       /Users/vipulkumar/.nvm/versions/node/v24.15.0/bin/node /Users/vipulkumar/.nvm/versions/node/v24.15.0/bin/firebase deploy --only hosting
+[debug] [2026-11-18T13:02:59.923Z] CLI Version:   15.23.0
+[debug] [2026-11-18T13:02:59.923Z] Platform:      darwin
+[debug] [2026-11-18T13:02:59.923Z] Node Version:  v24.15.0
+[debug] [2026-11-18T13:02:59.923Z] Detected Agent: claude-code_2-1-327_agent
+[debug] [2026-11-18T13:02:59.923Z] Time:          Wed Nov 18 2026 18:32:59 GMT+0530 (India Standard Time)
+[debug] [2026-11-18T13:02:59.923Z] ----------------------------------------------------------------------
+[debug] 
+[debug] [2026-11-18T13:03:00.219Z] > command requires scopes: ["email","openid","https://www.googleapis.com/auth/cloudplatformprojects.readonly","https://www.googleapis.com/auth/firebase","https://www.googleapis.com/auth/cloud-platform"]
+[debug] [2026-11-18T13:03:00.219Z] > authorizing via signed-in user (vipulkumar3254@gmail.com)
+[debug] [2026-11-18T13:03:00.219Z] [iam] checking project vipulclothing for permissions ["firebase.projects.get","firebasehosting.sites.update"]
+[debug] [2026-11-18T13:03:00.223Z] Checked if tokens are valid: true, expires at: 1795010570335
+[debug] [2026-11-18T13:03:00.223Z] Checked if tokens are valid: true, expires at: 1795010570335
+[debug] [2026-11-18T13:03:00.223Z] >>> [apiv2][query] POST https://cloudresourcemanager.googleapis.com/v1/projects/vipulclothing:testIamPermissions [none]
+[debug] [2026-11-18T13:03:00.223Z] >>> [apiv2][(partial)header] POST https://cloudresourcemanager.googleapis.com/v1/projects/vipulclothing:testIamPermissions  x-goog-user-project=vipulclothing
+[debug] [2026-11-18T13:03:00.223Z] >>> [apiv2][body] POST https://cloudresourcemanager.googleapis.com/v1/projects/vipulclothing:testIamPermissions {"permissions":["firebase.projects.get","firebasehosting.sites.update"]}
+[debug] [2026-11-18T13:03:01.856Z] <<< [apiv2][status] POST https://cloudresourcemanager.googleapis.com/v1/projects/vipulclothing:testIamPermissions 200
+[debug] [2026-11-18T13:03:01.857Z] <<< [apiv2][body] POST https://cloudresourcemanager.googleapis.com/v1/projects/vipulclothing:testIamPermissions {"permissions":["firebase.projects.get","firebasehosting.sites.update"]}
+[debug] [2026-11-18T13:03:01.857Z] Checked if tokens are valid: true, expires at: 1795010570335
+[debug] [2026-11-18T13:03:01.857Z] Checked if tokens are valid: true, expires at: 1795010570335
+[debug] [2026-11-18T13:03:01.858Z] >>> [apiv2][query] GET https://firebase.googleapis.com/v1beta1/projects/vipulclothing [none]
+[debug] [2026-11-18T13:03:02.715Z] <<< [apiv2][status] GET https://firebase.googleapis.com/v1beta1/projects/vipulclothing 200
+[debug] [2026-11-18T13:03:02.715Z] <<< [apiv2][body] GET https://firebase.googleapis.com/v1beta1/projects/vipulclothing {"projectId":"vipulclothing","projectNumber":"1010230800659","displayName":"vipulClothing","name":"projects/vipulclothing","resources":{"hostingSite":"vipulclothing","locationId":"us-central"},"state":"ACTIVE","labels":{"firebase":"enabled"},"etag":"1_163af9cd-ba6d-4b83-abdc-403aa5f32088"}
+[debug] [2026-11-18T13:03:03.484Z] defaultcredentials: writing to file /Users/vipulkumar/.config/firebase/vipulkumar3254_gmail_com_application_default_credentials.json
+[debug] [2026-11-18T13:03:03.484Z] Checked if tokens are valid: true, expires at: 1795010570335
+[debug] [2026-11-18T13:03:03.484Z] Checked if tokens are valid: true, expires at: 1795010570335
+[debug] [2026-11-18T13:03:03.484Z] >>> [apiv2][query] GET https://firebasehosting.googleapis.com/v1beta1/projects/vipulclothing/sites pageToken=&pageSize=10
+[debug] [2026-11-18T13:03:05.086Z] <<< [apiv2][status] GET https://firebasehosting.googleapis.com/v1beta1/projects/vipulclothing/sites 200
+[debug] [2026-11-18T13:03:05.086Z] <<< [apiv2][body] GET https://firebasehosting.googleapis.com/v1beta1/projects/vipulclothing/sites {"sites":[{"name":"projects/vipulclothing/sites/vipulclothing","defaultUrl":"https://vipulclothing.web.app","appId":"1:1010230800659:web:b2f19439cc5bb47d136ae6","type":"DEFAULT_SITE"}]}
+[debug] [2026-11-18T13:03:05.087Z] Checked if tokens are valid: true, expires at: 1795010570335
+[debug] [2026-11-18T13:03:05.087Z] Checked if tokens are valid: true, expires at: 1795010570335
+[debug] [2026-11-18T13:03:05.087Z] >>> [apiv2][query] GET https://firebase.googleapis.com/v1beta1/projects/-/webApps/1:1010230800659:web:b2f19439cc5bb47d136ae6/config [none]
+[debug] [2026-11-18T13:03:06.605Z] <<< [apiv2][status] GET https://firebase.googleapis.com/v1beta1/projects/-/webApps/1:1010230800659:web:b2f19439cc5bb47d136ae6/config 200
+[debug] [2026-11-18T13:03:06.606Z] <<< [apiv2][body] GET https://firebase.googleapis.com/v1beta1/projects/-/webApps/1:1010230800659:web:b2f19439cc5bb47d136ae6/config {"projectId":"vipulclothing","appId":"1:1010230800659:web:b2f19439cc5bb47d136ae6","storageBucket":"vipulclothing.appspot.com","locationId":"us-central","apiKey":"AIzaSyCgmVq7IWPZcTAKQ17zdXzebfFhYG-tzFo","authDomain":"vipulclothing.firebaseapp.com","messagingSenderId":"1010230800659","projectNumber":"1010230800659","version":"2"}
+[info] 
+   Thank you for trying our early preview of Next.js support on Firebase Hosting.
+   During the preview, support is best-effort and breaking changes can be expected. Proceed with caution.
+   The integration is known to work with Next.js version 12 - 16.0. You may encounter errors.
+
+   Documentation: https://firebase.google.com/docs/hosting/frameworks/nextjs
+   File a bug: https://github.com/firebase/firebase-tools/issues/new?template=bug_report.md
+   Submit a feature request: https://github.com/firebase/firebase-tools/issues/new?template=feature_request.md
+
+   We'd love to learn from you. Express your interest in helping us shape the future of Firebase Hosting: https://goo.gle/41enW5X
+
+[debug] [2026-11-18T13:03:08.229Z] Checked if tokens are valid: true, expires at: 1795010570335
+[debug] [2026-11-18T13:03:08.230Z] Checked if tokens are valid: true, expires at: 1795010570335
+[debug] [2026-11-18T13:03:08.230Z] >>> [apiv2][query] GET https://firebasehosting.googleapis.com/v1beta1/projects/vipulclothing/sites/vipulclothing [none]
+[debug] [2026-11-18T13:03:08.960Z] <<< [apiv2][status] GET https://firebasehosting.googleapis.com/v1beta1/projects/vipulclothing/sites/vipulclothing 200
+[debug] [2026-11-18T13:03:08.961Z] <<< [apiv2][body] GET https://firebasehosting.googleapis.com/v1beta1/projects/vipulclothing/sites/vipulclothing {"name":"projects/vipulclothing/sites/vipulclothing","defaultUrl":"https://vipulclothing.web.app","appId":"1:1010230800659:web:b2f19439cc5bb47d136ae6","type":"DEFAULT_SITE"}
+[info] ⚠ `images.domains` is deprecated in favor of `images.remotePatterns`. Please update next.config.mjs to protect your application from malicious users.
+
+[info] ▲ Next.js 16.1.1 (Turbopack)
+
+[info] - Environments: .env.local
+
+
+[info]   Creating an optimized production build ...
+
+[info] ✓ Compiled successfully in 3.2s
+
+[info]   Running TypeScript ...
+
+[info]   Collecting page data using 9 workers ...
+
+[info]   Generating static pages using 9 workers (0/36) ...
+
+[info]   Generating static pages using 9 workers (9/36) 
+
+[info]   Generating static pages using 9 workers (18/36) 
+
+[info]   Generating static pages using 9 workers (27/36) 
+
+[info] ✓ Generating static pages using 9 workers (36/36) in 207.3ms
+
+[info]   Finalizing page optimization ...
+
+[info] 
+
+[info] Route (app)
+┌ ○ /
+├ ○ /_not-found
+├ ○ /about
+├ ○ /about/man
+├ ○ /adminPanel
+├ ○ /adminPanel/allProducts
+├ ○ /adminPanel/categories
+├ ○ /adminPanel/links
+├ ○ /adminPanel/links/addLink
+├ ○ /adminPanel/manageNewArrivals
+├ ○ /adminPanel/orders
+├ ○ /adminPanel/productsWeOffer
+├ ○ /adminPanel/productsWeOffer/add
+├ ○ /adminPanel/queries
+├ ƒ /adminPanel/updateProduct/[id]
+├ ○ /adminPanel/upload
+├ ○ /adminPanel/users
+├ ○ /allDeals
+├ ƒ /api/product/[id]
+├ ○ /apple-icon.png
+├ ○ /checkout
+├ ○ /contact
+├ ○ /createAccount
+├ ○ /icon0.svg
+├ ○ /icon1.png
+├ ƒ /jackets
+├ ƒ /jeans-for-men
+├ ƒ /joggers-for-men
+├ ○ /login
+├ ○ /manifest.json
+├ ○ /newArrivals
+├ ○ /orders
+├ ○ /privacyPolicy
+├ ƒ /product/[id]
+├ ƒ /products-under-400
+├ ○ /profile
+├ ○ /robots.txt
+├ ƒ /search
+├ ƒ /shirts-for-men
+├ ○ /sitemap.xml
+├ ○ /termsConditions
+├ ƒ /tshirts-for-men
+└ ○ /wishList
+
+
+[info] 
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+
+
+[info] Building a Cloud Function to run this application. This is needed due to:
+[info]  • Image Optimization
+[info]  • non-static component /adminPanel/updateProduct/[id]/page
+[info]  • non-static component /api/product/[id]/route
+[info]  • non-static component /jackets/page
+[info]  • non-static component /jeans-for-men/page
+[debug] [2026-11-18T13:03:14.353Z]  • non-static component /joggers-for-men/page
+[debug] [2026-11-18T13:03:14.353Z]  • non-static component /product/[id]/page
+[debug] [2026-11-18T13:03:14.353Z]  • non-static component /products-under-400/page
+[debug] [2026-11-18T13:03:14.353Z]  • non-static component /search/page
+[debug] [2026-11-18T13:03:14.353Z]  • non-static component /shirts-for-men/page
+[debug] [2026-11-18T13:03:14.353Z]  • non-static component /tshirts-for-men/page
+[info]  • and 6 other reasons, use --debug to see more
+[info] 
+[debug] [2026-11-18T13:03:31.138Z] Checked if tokens are valid: true, expires at: 1795010570335
+[debug] [2026-11-18T13:03:31.138Z] Checked if tokens are valid: true, expires at: 1795010570335
+[debug] [2026-11-18T13:03:31.138Z] >>> [apiv2][query] GET https://firebasehosting.googleapis.com/v1beta1/projects/vipulclothing/sites/vipulclothing [none]
+[debug] [2026-11-18T13:03:32.519Z] <<< [apiv2][status] GET https://firebasehosting.googleapis.com/v1beta1/projects/vipulclothing/sites/vipulclothing 200
+[debug] [2026-11-18T13:03:32.520Z] <<< [apiv2][body] GET https://firebasehosting.googleapis.com/v1beta1/projects/vipulclothing/sites/vipulclothing {"name":"projects/vipulclothing/sites/vipulclothing","defaultUrl":"https://vipulclothing.web.app","appId":"1:1010230800659:web:b2f19439cc5bb47d136ae6","type":"DEFAULT_SITE"}
+[debug] [2026-11-18T13:03:56.006Z] [web frameworks] effective firebase.json:  {
+  "hosting": [
+    {
+      "source": ".",
+      "ignore": [
+        "firebase.json",
+        "**/.*",
+        "**/node_modules/**"
+      ],
+      "frameworksBackend": {
+        "region": "us-central1"
+      },
+      "site": "vipulclothing",
+      "rewrites": [
+        {
+          "source": "**",
+          "function": {
+            "functionId": "ssrvipulclothing",
+            "region": "us-central1",
+            "pinTag": true
+          }
+        }
+      ],
+      "redirects": [],
+      "headers": [
+        {
+          "source": "/_global-error",
+          "headers": [
+            {
+              "key": "x-nextjs-stale-time",
+              "value": "300"
+            },
+            {
+              "key": "x-nextjs-prerender",
+              "value": "1"
+            },
+            {
+              "key": "x-next-cache-tags",
+              "value": "_N_T_/layout,_N_T_/_global-error/layout,_N_T_/_global-error/page,_N_T_/_global-error"
+            }
+          ]
+        },
+        {
+          "source": "/about/man",
+          "headers": [
+            {
+              "key": "x-nextjs-stale-time",
+              "value": "300"
+            },
+            {
+              "key": "x-nextjs-prerender",
+              "value": "1"
+            },
+            {
+              "key": "x-next-cache-tags",
+              "value": "_N_T_/layout,_N_T_/about/layout,_N_T_/about/man/layout,_N_T_/about/man/page,_N_T_/about/man"
+            }
+          ]
+        },
+        {
+          "source": "/_not-found",
+          "headers": [
+            {
+              "key": "x-nextjs-stale-time",
+              "value": "300"
+            },
+            {
+              "key": "x-nextjs-prerender",
+              "value": "1"
+            },
+            {
+              "key": "x-next-cache-tags",
+              "value": "_N_T_/layout,_N_T_/_not-found/layout,_N_T_/_not-found/page,_N_T_/_not-found"
+            }
+          ]
+        },
+        {
+          "source": "/about",
+          "headers": [
+            {
+              "key": "x-nextjs-stale-time",
+              "value": "300"
+            },
+            {
+              "key": "x-nextjs-prerender",
+              "value": "1"
+            },
+            {
+              "key": "x-next-cache-tags",
+              "value": "_N_T_/layout,_N_T_/about/layout,_N_T_/about/page,_N_T_/about"
+            }
+          ]
+        },
+        {
+          "source": "/adminPanel/allProducts",
+          "headers": [
+            {
+              "key": "x-nextjs-stale-time",
+              "value": "300"
+            },
+            {
+              "key": "x-nextjs-prerender",
+              "value": "1"
+            },
+            {
+              "key": "x-next-cache-tags",
+              "value": "_N_T_/layout,_N_T_/adminPanel/layout,_N_T_/adminPanel/allProducts/layout,_N_T_/adminPanel/allProducts/page,_N_T_/adminPanel/allProducts"
+            }
+          ]
+        },
+        {
+          "source": "/adminPanel/categories",
+          "headers": [
+            {
+              "key": "x-nextjs-stale-time",
+              "value": "300"
+            },
+            {
+              "key": "x-nextjs-prerender",
+              "value": "1"
+            },
+            {
+              "key": "x-next-cache-tags",
+              "value": "_N_T_/layout,_N_T_/adminPanel/layout,_N_T_/adminPanel/categories/layout,_N_T_/adminPanel/categories/page,_N_T_/adminPanel/categories"
+            }
+          ]
+        },
+        {
+          "source": "/adminPanel/links/addLink",
+          "headers": [
+            {
+              "key": "x-nextjs-stale-time",
+              "value": "300"
+            },
+            {
+              "key": "x-nextjs-prerender",
+              "value": "1"
+            },
+            {
+              "key": "x-next-cache-tags",
+              "value": "_N_T_/layout,_N_T_/adminPanel/layout,_N_T_/adminPanel/links/layout,_N_T_/adminPanel/links/addLink/layout,_N_T_/adminPanel/links/addLink/page,_N_T_/adminPanel/links/addLink"
+            }
+          ]
+        },
+        {
+          "source": "/adminPanel/links",
+          "headers": [
+            {
+              "key": "x-nextjs-stale-time",
+              "value": "300"
+            },
+            {
+              "key": "x-nextjs-prerender",
+              "value": "1"
+            },
+            {
+              "key": "x-next-cache-tags",
+              "value": "_N_T_/layout,_N_T_/adminPanel/layout,_N_T_/adminPanel/links/layout,_N_T_/adminPanel/links/page,_N_T_/adminPanel/links"
+            }
+          ]
+        },
+        {
+          "source": "/adminPanel/orders",
+          "headers": [
+            {
+              "key": "x-nextjs-stale-time",
+              "value": "300"
+            },
+            {
+              "key": "x-nextjs-prerender",
+              "value": "1"
+            },
+            {
+              "key": "x-next-cache-tags",
+              "value": "_N_T_/layout,_N_T_/adminPanel/layout,_N_T_/adminPanel/orders/layout,_N_T_/adminPanel/orders/page,_N_T_/adminPanel/orders"
+            }
+          ]
+        },
+        {
+          "source": "/adminPanel/manageNewArrivals",
+          "headers": [
+            {
+              "key": "x-nextjs-stale-time",
+              "value": "300"
+            },
+            {
+              "key": "x-nextjs-prerender",
+              "value": "1"
+            },
+            {
+              "key": "x-next-cache-tags",
+              "value": "_N_T_/layout,_N_T_/adminPanel/layout,_N_T_/adminPanel/manageNewArrivals/layout,_N_T_/adminPanel/manageNewArrivals/page,_N_T_/adminPanel/manageNewArrivals"
+            }
+          ]
+        },
+        {
+          "source": "/adminPanel",
+          "headers": [
+            {
+              "key": "x-nextjs-stale-time",
+              "value": "300"
+            },
+            {
+              "key": "x-nextjs-prerender",
+              "value": "1"
+            },
+            {
+              "key": "x-next-cache-tags",
+              "value": "_N_T_/layout,_N_T_/adminPanel/layout,_N_T_/adminPanel/page,_N_T_/adminPanel"
+            }
+          ]
+        },
+        {
+          "source": "/adminPanel/productsWeOffer/add",
+          "headers": [
+            {
+              "key": "x-nextjs-stale-time",
+              "value": "300"
+            },
+            {
+              "key": "x-nextjs-prerender",
+              "value": "1"
+            },
+            {
+              "key": "x-next-cache-tags",
+              "value": "_N_T_/layout,_N_T_/adminPanel/layout,_N_T_/adminPanel/productsWeOffer/layout,_N_T_/adminPanel/productsWeOffer/add/layout,_N_T_/adminPanel/productsWeOffer/add/page,_N_T_/adminPanel/productsWeOffer/add"
+            }
+          ]
+        },
+        {
+          "source": "/adminPanel/queries",
+          "headers": [
+            {
+              "key": "x-nextjs-stale-time",
+              "value": "300"
+            },
+            {
+              "key": "x-nextjs-prerender",
+              "value": "1"
+            },
+            {
+              "key": "x-next-cache-tags",
+              "value": "_N_T_/layout,_N_T_/adminPanel/layout,_N_T_/adminPanel/queries/layout,_N_T_/adminPanel/queries/page,_N_T_/adminPanel/queries"
+            }
+          ]
+        },
+        {
+          "source": "/adminPanel/productsWeOffer",
+          "headers": [
+            {
+              "key": "x-nextjs-stale-time",
+              "value": "300"
+            },
+            {
+              "key": "x-nextjs-prerender",
+              "value": "1"
+            },
+            {
+              "key": "x-next-cache-tags",
+              "value": "_N_T_/layout,_N_T_/adminPanel/layout,_N_T_/adminPanel/productsWeOffer/layout,_N_T_/adminPanel/productsWeOffer/page,_N_T_/adminPanel/productsWeOffer"
+            }
+          ]
+        },
+        {
+          "source": "/adminPanel/upload",
+          "headers": [
+            {
+              "key": "x-nextjs-stale-time",
+              "value": "300"
+            },
+            {
+              "key": "x-nextjs-prerender",
+              "value": "1"
+            },
+            {
+              "key": "x-next-cache-tags",
+              "value": "_N_T_/layout,_N_T_/adminPanel/layout,_N_T_/adminPanel/upload/layout,_N_T_/adminPanel/upload/page,_N_T_/adminPanel/upload"
+            }
+          ]
+        },
+        {
+          "source": "/adminPanel/users",
+          "headers": [
+            {
+              "key": "x-nextjs-stale-time",
+              "value": "300"
+            },
+            {
+              "key": "x-nextjs-prerender",
+              "value": "1"
+            },
+            {
+              "key": "x-next-cache-tags",
+              "value": "_N_T_/layout,_N_T_/adminPanel/layout,_N_T_/adminPanel/users/layout,_N_T_/adminPanel/users/page,_N_T_/adminPanel/users"
+            }
+          ]
+        },
+        {
+          "source": "/allDeals",
+          "headers": [
+            {
+              "key": "x-nextjs-stale-time",
+              "value": "300"
+            },
+            {
+              "key": "x-nextjs-prerender",
+              "value": "1"
+            },
+            {
+              "key": "x-next-cache-tags",
+              "value": "_N_T_/layout,_N_T_/allDeals/layout,_N_T_/allDeals/page,_N_T_/allDeals"
+            }
+          ]
+        },
+        {
+          "source": "/apple-icon.png",
+          "headers": [
+            {
+              "key": "cache-control",
+              "value": "public, max-age=0, must-revalidate"
+            },
+            {
+              "key": "content-type",
+              "value": "image/png"
+            },
+            {
+              "key": "x-next-cache-tags",
+              "value": "_N_T_/layout,_N_T_/apple-icon.png/layout,_N_T_/apple-icon.png/route,_N_T_/apple-icon.png"
+            }
+          ]
+        },
+        {
+          "source": "/checkout",
+          "headers": [
+            {
+              "key": "x-nextjs-stale-time",
+              "value": "300"
+            },
+            {
+              "key": "x-nextjs-prerender",
+              "value": "1"
+            },
+            {
+              "key": "x-next-cache-tags",
+              "value": "_N_T_/layout,_N_T_/checkout/layout,_N_T_/checkout/page,_N_T_/checkout"
+            }
+          ]
+        },
+        {
+          "source": "/contact",
+          "headers": [
+            {
+              "key": "x-nextjs-stale-time",
+              "value": "300"
+            },
+            {
+              "key": "x-nextjs-prerender",
+              "value": "1"
+            },
+            {
+              "key": "x-next-cache-tags",
+              "value": "_N_T_/layout,_N_T_/contact/layout,_N_T_/contact/page,_N_T_/contact"
+            }
+          ]
+        },
+        {
+          "source": "/createAccount",
+          "headers": [
+            {
+              "key": "x-nextjs-stale-time",
+              "value": "300"
+            },
+            {
+              "key": "x-nextjs-prerender",
+              "value": "1"
+            },
+            {
+              "key": "x-next-cache-tags",
+              "value": "_N_T_/layout,_N_T_/createAccount/layout,_N_T_/createAccount/page,_N_T_/createAccount"
+            }
+          ]
+        },
+        {
+          "source": "/login",
+          "headers": [
+            {
+              "key": "x-nextjs-stale-time",
+              "value": "300"
+            },
+            {
+              "key": "x-nextjs-prerender",
+              "value": "1"
+            },
+            {
+              "key": "x-next-cache-tags",
+              "value": "_N_T_/layout,_N_T_/login/layout,_N_T_/login/page,_N_T_/login"
+            }
+          ]
+        },
+        {
+          "source": "/icon1.png",
+          "headers": [
+            {
+              "key": "cache-control",
+              "value": "public, max-age=0, must-revalidate"
+            },
+            {
+              "key": "content-type",
+              "value": "image/png"
+            },
+            {
+              "key": "x-next-cache-tags",
+              "value": "_N_T_/layout,_N_T_/icon1.png/layout,_N_T_/icon1.png/route,_N_T_/icon1.png"
+            }
+          ]
+        },
+        {
+          "source": "/manifest.json",
+          "headers": [
+            {
+              "key": "cache-control",
+              "value": "public, max-age=0, must-revalidate"
+            },
+            {
+              "key": "content-type",
+              "value": "application/manifest+json"
+            },
+            {
+              "key": "x-next-cache-tags",
+              "value": "_N_T_/layout,_N_T_/manifest.json/layout,_N_T_/manifest.json/route,_N_T_/manifest.json"
+            }
+          ]
+        },
+        {
+          "source": "/icon0.svg",
+          "headers": [
+            {
+              "key": "cache-control",
+              "value": "public, max-age=0, must-revalidate"
+            },
+            {
+              "key": "content-type",
+              "value": "image/svg+xml"
+            },
+            {
+              "key": "x-next-cache-tags",
+              "value": "_N_T_/layout,_N_T_/icon0.svg/layout,_N_T_/icon0.svg/route,_N_T_/icon0.svg"
+            }
+          ]
+        },
+        {
+          "source": "/newArrivals",
+          "headers": [
+            {
+              "key": "x-nextjs-stale-time",
+              "value": "300"
+            },
+            {
+              "key": "x-nextjs-prerender",
+              "value": "1"
+            },
+            {
+              "key": "x-next-cache-tags",
+              "value": "_N_T_/layout,_N_T_/newArrivals/layout,_N_T_/newArrivals/page,_N_T_/newArrivals"
+            }
+          ]
+        },
+        {
+          "source": "/privacyPolicy",
+          "headers": [
+            {
+              "key": "x-nextjs-stale-time",
+              "value": "300"
+            },
+            {
+              "key": "x-nextjs-prerender",
+              "value": "1"
+            },
+            {
+              "key": "x-next-cache-tags",
+              "value": "_N_T_/layout,_N_T_/privacyPolicy/layout,_N_T_/privacyPolicy/page,_N_T_/privacyPolicy"
+            }
+          ]
+        },
+        {
+          "source": "/orders",
+          "headers": [
+            {
+              "key": "x-nextjs-stale-time",
+              "value": "300"
+            },
+            {
+              "key": "x-nextjs-prerender",
+              "value": "1"
+            },
+            {
+              "key": "x-next-cache-tags",
+              "value": "_N_T_/layout,_N_T_/orders/layout,_N_T_/orders/page,_N_T_/orders"
+            }
+          ]
+        },
+        {
+          "source": "/profile",
+          "headers": [
+            {
+              "key": "x-nextjs-stale-time",
+              "value": "300"
+            },
+            {
+              "key": "x-nextjs-prerender",
+              "value": "1"
+            },
+            {
+              "key": "x-next-cache-tags",
+              "value": "_N_T_/layout,_N_T_/profile/layout,_N_T_/profile/page,_N_T_/profile"
+            }
+          ]
+        },
+        {
+          "source": "/favicon.ico",
+          "headers": [
+            {
+              "key": "cache-control",
+              "value": "public, max-age=0, must-revalidate"
+            },
+            {
+              "key": "content-type",
+              "value": "image/x-icon"
+            },
+            {
+              "key": "x-next-cache-tags",
+              "value": "_N_T_/layout,_N_T_/favicon.ico/layout,_N_T_/favicon.ico/route,_N_T_/favicon.ico"
+            }
+          ]
+        },
+        {
+          "source": "/sitemap.xml",
+          "headers": [
+            {
+              "key": "cache-control",
+              "value": "public, max-age=0, must-revalidate"
+            },
+            {
+              "key": "content-type",
+              "value": "application/xml"
+            },
+            {
+              "key": "x-next-cache-tags",
+              "value": "_N_T_/layout,_N_T_/sitemap.xml/layout,_N_T_/sitemap.xml/route,_N_T_/sitemap.xml"
+            }
+          ]
+        },
+        {
+          "source": "/termsConditions",
+          "headers": [
+            {
+              "key": "x-nextjs-stale-time",
+              "value": "300"
+            },
+            {
+              "key": "x-nextjs-prerender",
+              "value": "1"
+            },
+            {
+              "key": "x-next-cache-tags",
+              "value": "_N_T_/layout,_N_T_/termsConditions/layout,_N_T_/termsConditions/page,_N_T_/termsConditions"
+            }
+          ]
+        },
+        {
+          "source": "/wishList",
+          "headers": [
+            {
+              "key": "x-nextjs-stale-time",
+              "value": "300"
+            },
+            {
+              "key": "x-nextjs-prerender",
+              "value": "1"
+            },
+            {
+              "key": "x-next-cache-tags",
+              "value": "_N_T_/layout,_N_T_/wishList/layout,_N_T_/wishList/page,_N_T_/wishList"
+            }
+          ]
+        },
+        {
+          "source": "/robots.txt",
+          "headers": [
+            {
+              "key": "cache-control",
+              "value": "public, max-age=0, must-revalidate"
+            },
+            {
+              "key": "content-type",
+              "value": "text/plain"
+            },
+            {
+              "key": "x-next-cache-tags",
+              "value": "_N_T_/layout,_N_T_/robots.txt/layout,_N_T_/robots.txt/route,_N_T_/robots.txt"
+            }
+          ]
+        },
+        {
+          "source": "**/*.[jt]s",
+          "headers": [
+            {
+              "key": "Set-Cookie",
+              "value": "__FIREBASE_DEFAULTS__=eyJjb25maWciOnsicHJvamVjdElkIjoidmlwdWxjbG90aGluZyIsImFwcElkIjoiMToxMDEwMjMwODAwNjU5OndlYjpiMmYxOTQzOWNjNWJiNDdkMTM2YWU2Iiwic3RvcmFnZUJ1Y2tldCI6InZpcHVsY2xvdGhpbmcuYXBwc3BvdC5jb20iLCJsb2NhdGlvbklkIjoidXMtY2VudHJhbCIsImFwaUtleSI6IkFJemFTeUNnbVZxN0lXUFpjVEFLUTE3emRYemViZkZoWUctdHpGbyIsImF1dGhEb21haW4iOiJ2aXB1bGNsb3RoaW5nLmZpcmViYXNlYXBwLmNvbSIsIm1lc3NhZ2luZ1NlbmRlcklkIjoiMTAxMDIzMDgwMDY1OSIsInByb2plY3ROdW1iZXIiOiIxMDEwMjMwODAwNjU5IiwidmVyc2lvbiI6IjIifSwiX2F1dGhUb2tlblN5bmNVUkwiOiIvX19zZXNzaW9uIn0; SameSite=Strict; Expires=2028-10-12T23:43:56.006Z; Path=/;"
+            }
+          ]
+        }
+      ],
+      "cleanUrls": true,
+      "trailingSlash": false,
+      "public": ".firebase/vipulclothing/hosting",
+      "webFramework": "next_ssr"
+    }
+  ],
+  "functions": [
+    {
+      "source": ".firebase/vipulclothing/functions",
+      "codebase": "firebase-frameworks-vipulclothing"
+    }
+  ]
+}
+[debug] [2026-11-18T13:03:56.007Z] > command requires scopes: ["email","openid","https://www.googleapis.com/auth/cloudplatformprojects.readonly","https://www.googleapis.com/auth/firebase","https://www.googleapis.com/auth/cloud-platform"]
+[debug] [2026-11-18T13:03:56.007Z] > authorizing via signed-in user (vipulkumar3254@gmail.com)
+[debug] [2026-11-18T13:03:56.007Z] [iam] checking project vipulclothing for permissions ["cloudfunctions.functions.create","cloudfunctions.functions.delete","cloudfunctions.functions.get","cloudfunctions.functions.list","cloudfunctions.functions.update","cloudfunctions.operations.get","firebase.projects.get"]
+[debug] [2026-11-18T13:03:56.007Z] Checked if tokens are valid: true, expires at: 1795010570335
+[debug] [2026-11-18T13:03:56.007Z] Checked if tokens are valid: true, expires at: 1795010570335
+[debug] [2026-11-18T13:03:56.008Z] >>> [apiv2][query] POST https://cloudresourcemanager.googleapis.com/v1/projects/vipulclothing:testIamPermissions [none]
+[debug] [2026-11-18T13:03:56.008Z] >>> [apiv2][(partial)header] POST https://cloudresourcemanager.googleapis.com/v1/projects/vipulclothing:testIamPermissions  x-goog-user-project=vipulclothing
+[debug] [2026-11-18T13:03:56.008Z] >>> [apiv2][body] POST https://cloudresourcemanager.googleapis.com/v1/projects/vipulclothing:testIamPermissions {"permissions":["cloudfunctions.functions.create","cloudfunctions.functions.delete","cloudfunctions.functions.get","cloudfunctions.functions.list","cloudfunctions.functions.update","cloudfunctions.operations.get","firebase.projects.get"]}
+[debug] [2026-11-18T13:03:57.592Z] <<< [apiv2][status] POST https://cloudresourcemanager.googleapis.com/v1/projects/vipulclothing:testIamPermissions 200
+[debug] [2026-11-18T13:03:57.592Z] <<< [apiv2][body] POST https://cloudresourcemanager.googleapis.com/v1/projects/vipulclothing:testIamPermissions {"permissions":["cloudfunctions.functions.create","cloudfunctions.functions.delete","cloudfunctions.functions.get","cloudfunctions.functions.list","cloudfunctions.functions.update","cloudfunctions.operations.get","firebase.projects.get"]}
+[debug] [2026-11-18T13:03:57.592Z] Checked if tokens are valid: true, expires at: 1795010570335
+[debug] [2026-11-18T13:03:57.592Z] Checked if tokens are valid: true, expires at: 1795010570335
+[debug] [2026-11-18T13:03:57.592Z] >>> [apiv2][query] GET https://cloudfunctions.googleapis.com/v1/projects/vipulclothing/locations/-/functions [none]
+[debug] [2026-11-18T13:03:58.670Z] <<< [apiv2][status] GET https://cloudfunctions.googleapis.com/v1/projects/vipulclothing/locations/-/functions 200
+[debug] [2026-11-18T13:03:58.670Z] <<< [apiv2][body] GET https://cloudfunctions.googleapis.com/v1/projects/vipulclothing/locations/-/functions {}
+[debug] [2026-11-18T13:03:58.670Z] Checked if tokens are valid: true, expires at: 1795010570335
+[debug] [2026-11-18T13:03:58.670Z] Checked if tokens are valid: true, expires at: 1795010570335
+[debug] [2026-11-18T13:03:58.670Z] >>> [apiv2][query] GET https://cloudfunctions.googleapis.com/v2/projects/vipulclothing/locations/-/functions filter=environment%3D%22GEN_2%22
+[debug] [2026-11-18T13:04:00.670Z] <<< [apiv2][status] GET https://cloudfunctions.googleapis.com/v2/projects/vipulclothing/locations/-/functions 200
+[debug] [2026-11-18T13:04:00.670Z] <<< [apiv2][body] GET https://cloudfunctions.googleapis.com/v2/projects/vipulclothing/locations/-/functions {"functions":[{"name":"projects/vipulclothing/locations/us-central1/functions/orderWala","buildConfig":{"build":"projects/1010230800659/locations/us-central1/builds/f52e39a0-026f-4527-a4ba-fbcdf913aa31","runtime":"nodejs22","entryPoint":"orderWala","source":{"storageSource":{"bucket":"gcf-v2-sources-1010230800659-us-central1","object":"orderWala/function-source.zip","generation":"1755018179376867"}},"environmentVariables":{"GOOGLE_NODE_RUN_SCRIPTS":""},"dockerRepository":"projects/vipulclothing/locations/us-central1/repositories/gcf-artifacts","sourceProvenance":{"resolvedStorageSource":{"bucket":"gcf-v2-sources-1010230800659-us-central1","object":"orderWala/function-source.zip","generation":"1755018179376867"}},"dockerRegistry":"ARTIFACT_REGISTRY","serviceAccount":"projects/vipulclothing/serviceAccounts/1010230800659-compute@developer.gserviceaccount.com","automaticUpdatePolicy":{}},"serviceConfig":{"service":"projects/vipulclothing/locations/us-central1/services/orderwala","timeoutSeconds":60,"environmentVariables":{"FIREBASE_CONFIG":"{\"projectId\":\"vipulclothing\",\"storageBucket\":\"vipulclothing.appspot.com\",\"locationId\":\"us-central\"}","GCLOUD_PROJECT":"vipulclothing","EVENTARC_CLOUD_EVENT_SOURCE":"projects/vipulclothing/locations/us-central1/services/orderWala","FUNCTION_TARGET":"orderWala","LOG_EXECUTION_ID":"true"},"maxInstanceCount":20,"ingressSettings":"ALLOW_ALL","uri":"https://orderwala-2lqzdbkk7q-uc.a.run.app","serviceAccountEmail":"1010230800659-compute@developer.gserviceaccount.com","availableMemory":"256Mi","allTrafficOnLatestRevision":true,"secretEnvironmentVariables":[{"key":"RAZORPAY_KEY_ID","projectId":"vipulclothing","secret":"RAZORPAY_KEY_ID","version":"2"},{"key":"RAZORPAY_KEY_SECRET","projectId":"vipulclothing","secret":"RAZORPAY_KEY_SECRET","version":"3"}],"revision":"orderwala-00006-vuw","maxInstanceRequestConcurrency":80,"availableCpu":"1"},"state":"ACTIVE","updateTime":"2025-09-20T08:42:09.560004789Z","labels":{"deployment-callable":"true","firebase-functions-hash":"f47802fcab2f32d7c3c78f1efd7e82ed4e38e115","deployment-tool":"cli-firebase"},"environment":"GEN_2","url":"https://us-central1-vipulclothing.cloudfunctions.net/orderWala","createTime":"2025-07-06T09:45:53.614637485Z","satisfiesPzi":true},{"name":"projects/vipulclothing/locations/us-central1/functions/getTotalOverdue","buildConfig":{"build":"projects/1010230800659/locations/us-central1/builds/b6d92090-e0d9-4c57-82fe-ad2315819169","runtime":"nodejs24","entryPoint":"getTotalOverdue","source":{"storageSource":{"bucket":"gcf-v2-sources-1010230800659-us-central1","object":"getTotalOverdue/function-source.zip","generation":"1771592835991385"}},"environmentVariables":{"GOOGLE_NODE_RUN_SCRIPTS":""},"dockerRepository":"projects/vipulclothing/locations/us-central1/repositories/gcf-artifacts","sourceProvenance":{"resolvedStorageSource":{"bucket":"gcf-v2-sources-1010230800659-us-central1","object":"getTotalOverdue/function-source.zip","generation":"1771592835991385"}},"dockerRegistry":"ARTIFACT_REGISTRY","serviceAccount":"projects/vipulclothing/serviceAccounts/1010230800659-compute@developer.gserviceaccount.com","automaticUpdatePolicy":{}},"serviceConfig":{"service":"projects/vipulclothing/locations/us-central1/services/gettotaloverdue","timeoutSeconds":60,"environmentVariables":{"FIREBASE_CONFIG":"{\"projectId\":\"vipulclothing\",\"storageBucket\":\"vipulclothing.appspot.com\",\"locationId\":\"us-central\"}","GCLOUD_PROJECT":"vipulclothing","EVENTARC_CLOUD_EVENT_SOURCE":"projects/vipulclothing/locations/us-central1/services/getTotalOverdue","FUNCTION_TARGET":"getTotalOverdue","LOG_EXECUTION_ID":"true","FUNCTION_SIGNATURE_TYPE":"http"},"ingressSettings":"ALLOW_ALL","uri":"https://gettotaloverdue-2lqzdbkk7q-uc.a.run.app","serviceAccountEmail":"1010230800659-compute@developer.gserviceaccount.com","availableMemory":"256Mi","allTrafficOnLatestRevision":true,"revision":"gettotaloverdue-00001-mek","maxInstanceRequestConcurrency":80,"availableCpu":"1"},"state":"ACTIVE","updateTime":"2026-02-20T13:07:40.617217675Z","labels":{"deployment-callable":"true","firebase-functions-hash":"d19de088c9830f16a2f58c1f050c1c7ad4477e39","deployment-tool":"cli-firebase"},"environment":"GEN_2","url":"https://us-central1-vipulclothing.cloudfunctions.net/getTotalOverdue","createTime":"2026-02-20T13:07:16.248209990Z","satisfiesPzi":true},{"name":"projects/vipulclothing/locations/us-central1/functions/getTotalOutstanding","buildConfig":{"build":"projects/1010230800659/locations/us-central1/builds/b6d92090-e0d9-4c57-82fe-ad2315819169","runtime":"nodejs24","entryPoint":"getTotalOutstanding","source":{"storageSource":{"bucket":"gcf-v2-sources-1010230800659-us-central1","object":"getTotalOutstanding/function-source.zip","generation":"1771592786902525"}},"environmentVariables":{"GOOGLE_NODE_RUN_SCRIPTS":""},"dockerRepository":"projects/vipulclothing/locations/us-central1/repositories/gcf-artifacts","sourceProvenance":{"resolvedStorageSource":{"bucket":"gcf-v2-sources-1010230800659-us-central1","object":"getTotalOutstanding/function-source.zip","generation":"1771592786902525"}},"dockerRegistry":"ARTIFACT_REGISTRY","serviceAccount":"projects/vipulclothing/serviceAccounts/1010230800659-compute@developer.gserviceaccount.com","automaticUpdatePolicy":{}},"serviceConfig":{"service":"projects/vipulclothing/locations/us-central1/services/gettotaloutstanding","timeoutSeconds":60,"environmentVariables":{"FIREBASE_CONFIG":"{\"projectId\":\"vipulclothing\",\"storageBucket\":\"vipulclothing.appspot.com\",\"locationId\":\"us-central\"}","GCLOUD_PROJECT":"vipulclothing","EVENTARC_CLOUD_EVENT_SOURCE":"projects/vipulclothing/locations/us-central1/services/getTotalOutstanding","FUNCTION_TARGET":"getTotalOutstanding","LOG_EXECUTION_ID":"true"},"ingressSettings":"ALLOW_ALL","uri":"https://gettotaloutstanding-2lqzdbkk7q-uc.a.run.app","serviceAccountEmail":"1010230800659-compute@developer.gserviceaccount.com","availableMemory":"256Mi","allTrafficOnLatestRevision":true,"revision":"gettotaloutstanding-00001-hin","maxInstanceRequestConcurrency":80,"availableCpu":"1"},"state":"ACTIVE","updateTime":"2026-02-20T13:07:14.632291628Z","labels":{"deployment-tool":"cli-firebase","deployment-callable":"true","firebase-functions-hash":"d19de088c9830f16a2f58c1f050c1c7ad4477e39"},"environment":"GEN_2","url":"https://us-central1-vipulclothing.cloudfunctions.net/getTotalOutstanding","createTime":"2026-02-20T13:06:27.134046598Z","satisfiesPzi":true},{"name":"projects/vipulclothing/locations/us-central1/functions/createCompanyOwner","buildConfig":{"build":"projects/1010230800659/locations/us-central1/builds/ec80f266-cacd-4b80-b727-7244e0aebcce","runtime":"nodejs24","entryPoint":"createCompanyOwner","source":{"storageSource":{"bucket":"gcf-v2-sources-1010230800659-us-central1","object":"createCompanyOwner/function-source.zip","generation":"1783871548549573"}},"environmentVariables":{"GOOGLE_NODE_RUN_SCRIPTS":""},"dockerRepository":"projects/vipulclothing/locations/us-central1/repositories/gcf-artifacts","sourceProvenance":{"resolvedStorageSource":{"bucket":"gcf-v2-sources-1010230800659-us-central1","object":"createCompanyOwner/function-source.zip","generation":"1783871548549573"}},"dockerRegistry":"ARTIFACT_REGISTRY","serviceAccount":"projects/vipulclothing/serviceAccounts/1010230800659-compute@developer.gserviceaccount.com","automaticUpdatePolicy":{}},"serviceConfig":{"service":"projects/vipulclothing/locations/us-central1/services/createcompanyowner","timeoutSeconds":60,"environmentVariables":{"FIREBASE_CONFIG":"{\"projectId\":\"vipulclothing\",\"storageBucket\":\"vipulclothing.appspot.com\",\"locationId\":\"us-central\"}","GCLOUD_PROJECT":"vipulclothing","EVENTARC_CLOUD_EVENT_SOURCE":"projects/vipulclothing/locations/us-central1/services/createCompanyOwner","FUNCTION_TARGET":"createCompanyOwner","LOG_EXECUTION_ID":"true"},"maxInstanceCount":3,"ingressSettings":"ALLOW_ALL","uri":"https://createcompanyowner-2lqzdbkk7q-uc.a.run.app","serviceAccountEmail":"1010230800659-compute@developer.gserviceaccount.com","availableMemory":"256Mi","allTrafficOnLatestRevision":true,"revision":"createcompanyowner-00002-pux","maxInstanceRequestConcurrency":80,"availableCpu":"1"},"state":"ACTIVE","updateTime":"2026-07-12T15:53:26.471628143Z","labels":{"firebase-functions-hash":"77b3960f0d54f820d2156de705bcd2b70eba0621","deployment-tool":"cli-firebase","deployment-callable":"true"},"environment":"GEN_2","url":"https://us-central1-vipulclothing.cloudfunctions.net/createCompanyOwner","createTime":"2026-07-12T13:44:56.797494986Z","satisfiesPzi":true},{"name":"projects/vipulclothing/locations/us-central1/functions/ssrvipulclothing","buildConfig":{"build":"projects/1010230800659/locations/us-central1/builds/e4d14913-0dc0-423a-9c0b-08972bf8463f","runtime":"nodejs24","entryPoint":"ssrvipulclothing","source":{"storageSource":{"bucket":"gcf-v2-sources-1010230800659-us-central1","object":"ssrvipulclothing/function-source.zip","generation":"1768125377726709"}},"environmentVariables":{"GOOGLE_NODE_RUN_SCRIPTS":""},"dockerRepository":"projects/vipulclothing/locations/us-central1/repositories/gcf-artifacts","sourceProvenance":{"resolvedStorageSource":{"bucket":"gcf-v2-sources-1010230800659-us-central1","object":"ssrvipulclothing/function-source.zip","generation":"1768125377726709"}},"dockerRegistry":"ARTIFACT_REGISTRY","serviceAccount":"projects/vipulclothing/serviceAccounts/1010230800659-compute@developer.gserviceaccount.com","automaticUpdatePolicy":{}},"serviceConfig":{"service":"projects/vipulclothing/locations/us-central1/services/ssrvipulclothing","timeoutSeconds":60,"environmentVariables":{"VERCEL_URL":"vipulclothing.web.app","__FIREBASE_FRAMEWORKS_ENTRY__":"next.js","__FIREBASE_DEFAULTS__":"{\"config\":{\"projectId\":\"vipulclothing\",\"appId\":\"1:1010230800659:web:b2f19439cc5bb47d136ae6\",\"storageBucket\":\"vipulclothing.appspot.com\",\"locationId\":\"us-central\",\"apiKey\":\"AIzaSyCgmVq7IWPZcTAKQ17zdXzebfFhYG-tzFo\",\"authDomain\":\"vipulclothing.firebaseapp.com\",\"messagingSenderId\":\"1010230800659\",\"projectNumber\":\"1010230800659\",\"version\":\"2\"},\"_authTokenSyncURL\":\"/__session\"}","FIREBASE_CONFIG":"{\"projectId\":\"vipulclothing\",\"storageBucket\":\"vipulclothing.appspot.com\",\"locationId\":\"us-central\"}","GCLOUD_PROJECT":"vipulclothing","EVENTARC_CLOUD_EVENT_SOURCE":"projects/vipulclothing/locations/us-central1/services/ssrvipulclothing","FUNCTION_TARGET":"ssrvipulclothing","LOG_EXECUTION_ID":"true"},"maxInstanceCount":3,"ingressSettings":"ALLOW_ALL","uri":"https://ssrvipulclothing-2lqzdbkk7q-uc.a.run.app","serviceAccountEmail":"1010230800659-compute@developer.gserviceaccount.com","availableMemory":"256Mi","allTrafficOnLatestRevision":true,"revision":"ssrvipulclothing-00036-yik","maxInstanceRequestConcurrency":80,"availableCpu":"1"},"state":"ACTIVE","updateTime":"2026-01-11T09:58:53.164978730Z","labels":{"firebase-functions-hash":"e5efeeccede024a79ad4ca53700ad0deb72126e4","deployment-tool":"cli-firebase","firebase-functions-codebase":"firebase-frameworks-vipulclothing"},"environment":"GEN_2","url":"https://us-central1-vipulclothing.cloudfunctions.net/ssrvipulclothing","createTime":"2025-08-15T06:10:43.851976980Z","satisfiesPzi":true},{"name":"projects/vipulclothing/locations/us-central1/functions/usersDueDetails","buildConfig":{"build":"projects/1010230800659/locations/us-central1/builds/0dfaea5a-1897-4bdf-90b2-c16ac91e8d4b","runtime":"nodejs24","entryPoint":"usersDueDetails","source":{"storageSource":{"bucket":"gcf-v2-sources-1010230800659-us-central1","object":"usersDueDetails/function-source.zip","generation":"1771596524939594"}},"environmentVariables":{"GOOGLE_NODE_RUN_SCRIPTS":""},"dockerRepository":"projects/vipulclothing/locations/us-central1/repositories/gcf-artifacts","sourceProvenance":{"resolvedStorageSource":{"bucket":"gcf-v2-sources-1010230800659-us-central1","object":"usersDueDetails/function-source.zip","generation":"1771596524939594"}},"dockerRegistry":"ARTIFACT_REGISTRY","serviceAccount":"projects/vipulclothing/serviceAccounts/1010230800659-compute@developer.gserviceaccount.com","automaticUpdatePolicy":{}},"serviceConfig":{"service":"projects/vipulclothing/locations/us-central1/services/usersduedetails","timeoutSeconds":60,"environmentVariables":{"FIREBASE_CONFIG":"{\"projectId\":\"vipulclothing\",\"storageBucket\":\"vipulclothing.appspot.com\",\"locationId\":\"us-central\"}","GCLOUD_PROJECT":"vipulclothing","EVENTARC_CLOUD_EVENT_SOURCE":"projects/vipulclothing/locations/us-central1/services/usersDueDetails","FUNCTION_TARGET":"usersDueDetails","LOG_EXECUTION_ID":"true","FUNCTION_SIGNATURE_TYPE":"http"},"maxInstanceCount":3,"ingressSettings":"ALLOW_ALL","uri":"https://usersduedetails-2lqzdbkk7q-uc.a.run.app","serviceAccountEmail":"1010230800659-compute@developer.gserviceaccount.com","availableMemory":"256Mi","allTrafficOnLatestRevision":true,"revision":"usersduedetails-00006-viq","maxInstanceRequestConcurrency":80,"availableCpu":"1"},"state":"ACTIVE","updateTime":"2026-02-20T14:09:28.413617802Z","labels":{"deployment-tool":"cli-firebase","deployment-callable":"true","firebase-functions-hash":"3f7bba6b9dbaa5ad31febfd9ee654d5ed89e2d41"},"environment":"GEN_2","url":"https://us-central1-vipulclothing.cloudfunctions.net/usersDueDetails","createTime":"2026-02-20T13:07:16.246270567Z","satisfiesPzi":true},{"name":"projects/vipulclothing/locations/us-central1/functions/addDue","buildConfig":{"build":"projects/1010230800659/locations/us-central1/builds/b6d92090-e0d9-4c57-82fe-ad2315819169","runtime":"nodejs24","entryPoint":"addDue","source":{"storageSource":{"bucket":"gcf-v2-sources-1010230800659-us-central1","object":"addDue/function-source.zip","generation":"1771592836465029"}},"environmentVariables":{"GOOGLE_NODE_RUN_SCRIPTS":""},"dockerRepository":"projects/vipulclothing/locations/us-central1/repositories/gcf-artifacts","sourceProvenance":{"resolvedStorageSource":{"bucket":"gcf-v2-sources-1010230800659-us-central1","object":"addDue/function-source.zip","generation":"1771592836465029"}},"dockerRegistry":"ARTIFACT_REGISTRY","serviceAccount":"projects/vipulclothing/serviceAccounts/1010230800659-compute@developer.gserviceaccount.com","automaticUpdatePolicy":{}},"serviceConfig":{"service":"projects/vipulclothing/locations/us-central1/services/adddue","timeoutSeconds":60,"environmentVariables":{"FIREBASE_CONFIG":"{\"projectId\":\"vipulclothing\",\"storageBucket\":\"vipulclothing.appspot.com\",\"locationId\":\"us-central\"}","GCLOUD_PROJECT":"vipulclothing","EVENTARC_CLOUD_EVENT_SOURCE":"projects/vipulclothing/locations/us-central1/services/addDue","FUNCTION_TARGET":"addDue","LOG_EXECUTION_ID":"true","FUNCTION_SIGNATURE_TYPE":"http"},"maxInstanceCount":3,"ingressSettings":"ALLOW_ALL","uri":"https://adddue-2lqzdbkk7q-uc.a.run.app","serviceAccountEmail":"1010230800659-compute@developer.gserviceaccount.com","availableMemory":"256Mi","allTrafficOnLatestRevision":true,"revision":"adddue-00002-xif","maxInstanceRequestConcurrency":80,"availableCpu":"1"},"state":"ACTIVE","updateTime":"2026-02-20T13:07:37.141565149Z","labels":{"deployment-tool":"cli-firebase","deployment-callable":"true","firebase-functions-hash":"d19de088c9830f16a2f58c1f050c1c7ad4477e39"},"environment":"GEN_2","url":"https://us-central1-vipulclothing.cloudfunctions.net/addDue","createTime":"2026-02-18T05:37:49.699853713Z","satisfiesPzi":true},{"name":"projects/vipulclothing/locations/us-central1/functions/getDashboardStats","buildConfig":{"build":"projects/1010230800659/locations/us-central1/builds/2a2de04e-ecce-471c-b71a-96473e35ce49","runtime":"nodejs22","entryPoint":"getDashboardStats","source":{"storageSource":{"bucket":"gcf-v2-sources-1010230800659-us-central1","object":"getDashboardStats/function-source.zip","generation":"1754572808680252"}},"environmentVariables":{"GOOGLE_NODE_RUN_SCRIPTS":""},"dockerRepository":"projects/vipulclothing/locations/us-central1/repositories/gcf-artifacts","sourceProvenance":{"resolvedStorageSource":{"bucket":"gcf-v2-sources-1010230800659-us-central1","object":"getDashboardStats/function-source.zip","generation":"1754572808680252"}},"dockerRegistry":"ARTIFACT_REGISTRY","serviceAccount":"projects/vipulclothing/serviceAccounts/1010230800659-compute@developer.gserviceaccount.com","automaticUpdatePolicy":{}},"serviceConfig":{"service":"projects/vipulclothing/locations/us-central1/services/getdashboardstats","timeoutSeconds":60,"environmentVariables":{"FIREBASE_CONFIG":"{\"projectId\":\"vipulclothing\",\"storageBucket\":\"vipulclothing.appspot.com\",\"locationId\":\"us-central\"}","GCLOUD_PROJECT":"vipulclothing","EVENTARC_CLOUD_EVENT_SOURCE":"projects/vipulclothing/locations/us-central1/services/getDashboardStats","FUNCTION_TARGET":"getDashboardStats","LOG_EXECUTION_ID":"true"},"maxInstanceCount":20,"ingressSettings":"ALLOW_ALL","uri":"https://getdashboardstats-2lqzdbkk7q-uc.a.run.app","serviceAccountEmail":"1010230800659-compute@developer.gserviceaccount.com","availableMemory":"256Mi","allTrafficOnLatestRevision":true,"revision":"getdashboardstats-00001-dub","maxInstanceRequestConcurrency":80,"availableCpu":"1"},"state":"ACTIVE","updateTime":"2025-09-20T08:42:09.600252427Z","labels":{"deployment-tool":"cli-firebase","deployment-callable":"true","firebase-functions-hash":"177372eabe11f15a76f92cff67a639f775ad38aa"},"environment":"GEN_2","url":"https://us-central1-vipulclothing.cloudfunctions.net/getDashboardStats","createTime":"2025-08-07T13:20:08.930488398Z","satisfiesPzi":true},{"name":"projects/vipulclothing/locations/us-central1/functions/nextjsFunc","buildConfig":{"build":"projects/1010230800659/locations/us-central1/builds/c4131d46-e0ec-4065-9895-f44270898cea","runtime":"nodejs22","entryPoint":"nextjsFunc","source":{"storageSource":{"bucket":"gcf-v2-sources-1010230800659-us-central1","object":"nextjsFunc/function-source.zip","generation":"1755244013743177"}},"environmentVariables":{"GOOGLE_NODE_RUN_SCRIPTS":""},"dockerRepository":"projects/vipulclothing/locations/us-central1/repositories/gcf-artifacts","serviceAccount":"projects/vipulclothing/serviceAccounts/1010230800659-compute@developer.gserviceaccount.com","automaticUpdatePolicy":{}},"serviceConfig":{"service":"projects/vipulclothing/locations/us-central1/services/nextjsfunc","timeoutSeconds":60,"environmentVariables":{"FIREBASE_CONFIG":"{\"projectId\":\"vipulclothing\",\"storageBucket\":\"vipulclothing.appspot.com\",\"locationId\":\"us-central\"}","GCLOUD_PROJECT":"vipulclothing","EVENTARC_CLOUD_EVENT_SOURCE":"projects/vipulclothing/locations/us-central1/services/nextjsFunc","FUNCTION_TARGET":"nextjsFunc","LOG_EXECUTION_ID":"true"},"maxInstanceCount":20,"ingressSettings":"ALLOW_ALL","uri":"https://nextjsfunc-2lqzdbkk7q-uc.a.run.app","serviceAccountEmail":"1010230800659-compute@developer.gserviceaccount.com","availableMemory":"256Mi","allTrafficOnLatestRevision":true,"revision":"nextjsfunc-00005-bom","maxInstanceRequestConcurrency":80,"availableCpu":"1"},"state":"ACTIVE","updateTime":"2025-09-20T08:42:09.615948146Z","labels":{"deployment-tool":"cli-firebase","firebase-functions-hash":"702c4a55fc02592c3b37f6ea49623ec6ddbce7f0"},"environment":"GEN_2","url":"https://us-central1-vipulclothing.cloudfunctions.net/nextjsFunc","createTime":"2025-08-15T03:56:14.277257300Z","satisfiesPzi":true}]}
+[info] i  hosting: The following function(s) are pinned to site vipulclothing and will be deployed as well: ssrvipulclothing 
+[info] 
+[info] === Deploying to 'vipulclothing'...
+[info] 
+[info] i  deploying functions, hosting 
+[debug] [2026-11-18T13:04:00.672Z] Checked if tokens are valid: true, expires at: 1795010570335
+[debug] [2026-11-18T13:04:00.672Z] Checked if tokens are valid: true, expires at: 1795010570335
+[debug] [2026-11-18T13:04:00.672Z] >>> [apiv2][query] GET https://cloudresourcemanager.googleapis.com/v1/projects/vipulclothing [none]
+[debug] [2026-11-18T13:04:01.081Z] <<< [apiv2][status] GET https://cloudresourcemanager.googleapis.com/v1/projects/vipulclothing 200
+[debug] [2026-11-18T13:04:01.081Z] <<< [apiv2][body] GET https://cloudresourcemanager.googleapis.com/v1/projects/vipulclothing {"projectNumber":"1010230800659","projectId":"vipulclothing","lifecycleState":"ACTIVE","name":"vipulClothing","labels":{"firebase":"enabled"},"createTime":"2024-04-12T17:58:43.066237Z"}
+[info] i  functions: preparing codebase firebase-frameworks-vipulclothing for deployment 
+[info] i  functions: ensuring required API cloudfunctions.googleapis.com is enabled... 
+[info] i  functions: ensuring required API cloudbuild.googleapis.com is enabled... 
+[info] i  artifactregistry: ensuring required API artifactregistry.googleapis.com is enabled... 
+[debug] [2026-11-18T13:04:01.082Z] Checked if tokens are valid: true, expires at: 1795010570335
+[debug] [2026-11-18T13:04:01.082Z] Checked if tokens are valid: true, expires at: 1795010570335
+[debug] [2026-11-18T13:04:01.082Z] >>> [apiv2][query] GET https://firebase.googleapis.com/v1beta1/projects/vipulclothing/adminSdkConfig [none]
+[debug] [2026-11-18T13:04:02.615Z] <<< [apiv2][status] GET https://firebase.googleapis.com/v1beta1/projects/vipulclothing/adminSdkConfig 200
+[debug] [2026-11-18T13:04:02.615Z] <<< [apiv2][body] GET https://firebase.googleapis.com/v1beta1/projects/vipulclothing/adminSdkConfig {"projectId":"vipulclothing","storageBucket":"vipulclothing.appspot.com","locationId":"us-central"}
+[debug] [2026-11-18T13:04:02.615Z] Checked if tokens are valid: true, expires at: 1795010570335
+[debug] [2026-11-18T13:04:02.615Z] Checked if tokens are valid: true, expires at: 1795010570335
+[debug] [2026-11-18T13:04:02.615Z] >>> [apiv2][query] GET https://runtimeconfig.googleapis.com/v1beta1/projects/vipulclothing/configs [none]
+[debug] [2026-11-18T13:04:03.736Z] <<< [apiv2][status] GET https://runtimeconfig.googleapis.com/v1beta1/projects/vipulclothing/configs 200
+[debug] [2026-11-18T13:04:03.736Z] <<< [apiv2][body] GET https://runtimeconfig.googleapis.com/v1beta1/projects/vipulclothing/configs {}
+[debug] [2026-11-18T13:04:03.737Z] Validating nodejs source
+[warn] ⚠  functions: package.json indicates an outdated version of firebase-functions. Please upgrade using npm install --save firebase-functions@latest in your functions directory. 
+[warn] ⚠  functions: Please note that there will be breaking changes when you upgrade. 
+[debug] [2026-11-18T13:04:05.397Z] > [functions] package.json contents: {
+  "name": "kumarfashion",
+  "version": "0.1.0",
+  "private": true,
+  "dependencies": {
+    "@emotion/react": "^11.14.0",
+    "@emotion/styled": "^11.14.1",
+    "@fontsource-variable/jost": "^5.2.6",
+    "@mui/icons-material": "^7.2.0",
+    "bootstrap": "^5.3.7",
+    "bootstrap-icons": "^1.13.1",
+    "dotenv": "^17.2.3",
+    "firebase": "^12.7.0",
+    "firebase-admin": "^13.6.0",
+    "firebase-functions": "^6.4.0",
+    "framer-motion": "^12.23.9",
+    "next": "^16.1.1",
+    "next-sitemap": "^4.2.3",
+    "react": "^19.2.3",
+    "react-bootstrap": "^2.10.10",
+    "react-dom": "^19.2.3",
+    "react-hot-toast": "^2.5.2",
+    "react-intersection-observer": "^9.16.0",
+    "react-router-dom": "^7.11.0",
+    "recharts": "^3.1.0",
+    "sharp": "^0.32 || ^0.33",
+    "firebase-frameworks": "^0.11.0"
+  },
+  "main": "server.js",
+  "engines": {
+    "node": "24"
+  }
+}
+[debug] [2026-11-18T13:04:05.397Z] Building nodejs source
+[info] i  functions: Loading and analyzing source code for codebase firebase-frameworks-vipulclothing to determine what to deploy 
+[debug] [2026-11-18T13:04:05.398Z] Could not find functions.yaml. Must use http discovery
+[debug] [2026-11-18T13:04:05.402Z] Found firebase-functions binary at '/Users/vipulkumar/vipulClothing/.firebase/vipulclothing/functions/node_modules/.bin/firebase-functions'
+[info] Serving at port 8477
+
+[debug] [2026-11-18T13:04:05.914Z] Got response from /__/functions.yaml {"endpoints":{"ssrvipulclothing":{"availableMemoryMb":null,"timeoutSeconds":null,"minInstances":null,"maxInstances":null,"ingressSettings":null,"concurrency":null,"serviceAccountEmail":null,"vpc":null,"platform":"gcfv2","region":["us-central1"],"labels":{},"httpsTrigger":{},"entryPoint":"ssrvipulclothing"}},"specVersion":"v1alpha1","requiredAPIs":[],"extensions":{}}
+[info] i  extensions: ensuring required API firebaseextensions.googleapis.com is enabled... 
+[debug] [2026-11-18T13:04:08.929Z] > command requires scopes: ["email","openid","https://www.googleapis.com/auth/cloudplatformprojects.readonly","https://www.googleapis.com/auth/firebase","https://www.googleapis.com/auth/cloud-platform"]
+[debug] [2026-11-18T13:04:08.929Z] > authorizing via signed-in user (vipulkumar3254@gmail.com)
+[debug] [2026-11-18T13:04:08.929Z] [iam] checking project vipulclothing for permissions ["firebase.projects.get","firebaseextensions.instances.list"]
+[debug] [2026-11-18T13:04:08.929Z] Checked if tokens are valid: true, expires at: 1795010570335
+[debug] [2026-11-18T13:04:08.929Z] Checked if tokens are valid: true, expires at: 1795010570335
+[debug] [2026-11-18T13:04:08.929Z] >>> [apiv2][query] POST https://cloudresourcemanager.googleapis.com/v1/projects/vipulclothing:testIamPermissions [none]
+[debug] [2026-11-18T13:04:08.929Z] >>> [apiv2][(partial)header] POST https://cloudresourcemanager.googleapis.com/v1/projects/vipulclothing:testIamPermissions  x-goog-user-project=vipulclothing
+[debug] [2026-11-18T13:04:08.929Z] >>> [apiv2][body] POST https://cloudresourcemanager.googleapis.com/v1/projects/vipulclothing:testIamPermissions {"permissions":["firebase.projects.get","firebaseextensions.instances.list"]}
+[debug] [2026-11-18T13:04:10.499Z] <<< [apiv2][status] POST https://cloudresourcemanager.googleapis.com/v1/projects/vipulclothing:testIamPermissions 200
+[debug] [2026-11-18T13:04:10.500Z] <<< [apiv2][body] POST https://cloudresourcemanager.googleapis.com/v1/projects/vipulclothing:testIamPermissions {"permissions":["firebase.projects.get","firebaseextensions.instances.list"]}
+[debug] [2026-11-18T13:04:10.500Z] Checked if tokens are valid: true, expires at: 1795010570335
+[debug] [2026-11-18T13:04:10.500Z] Checked if tokens are valid: true, expires at: 1795010570335
+[debug] [2026-11-18T13:04:10.500Z] >>> [apiv2][query] GET https://firebaseextensions.googleapis.com/v1beta/projects/vipulclothing/instances pageSize=100&pageToken=
+[debug] [2026-11-18T13:04:12.400Z] <<< [apiv2][status] GET https://firebaseextensions.googleapis.com/v1beta/projects/vipulclothing/instances 200
+[debug] [2026-11-18T13:04:12.400Z] <<< [apiv2][body] GET https://firebaseextensions.googleapis.com/v1beta/projects/vipulclothing/instances {}
+[info] i  functions: Loaded environment variables from .env. 
+[info] i  functions: preparing .firebase/vipulclothing/functions directory for uploading... 
+[debug] [2026-11-18T13:04:26.570Z] Error: ENOSPC: no space left on device, write
+[error] 
+[error] Error: An unexpected error has occurred.
+[debug] [2026-11-18T13:04:26.829Z] Error: ENOSPC: no space left on device, write
+    at Object.writeSync (node:fs:917:3)
+    at writeFile.writeFileSync [as sync] (/Users/vipulkumar/.nvm/versions/node/v24.15.0/lib/node_modules/firebase-tools/node_modules/write-file-atomic/index.js:215:10)
+    at set all (/Users/vipulkumar/.nvm/versions/node/v24.15.0/lib/node_modules/firebase-tools/node_modules/configstore/index.js:61:20)
+    at Configstore.delete (/Users/vipulkumar/.nvm/versions/node/v24.15.0/lib/node_modules/firebase-tools/node_modules/configstore/index.js:101:12)
+    at process.<anonymous> (/Users/vipulkumar/.nvm/versions/node/v24.15.0/lib/node_modules/firebase-tools/lib/bin/cli.js:90:45)
+    at process.emit (node:events:521:24)
+    at process.exit (node:internal/process/per_thread:236:15)
+    at Timeout._onTimeout (/Users/vipulkumar/.nvm/versions/node/v24.15.0/lib/node_modules/firebase-tools/lib/errorOut.js:20:17)
+    at listOnTimeout (node:internal/timers:605:17)
+    at process.processTimers (node:internal/timers:541:7)
+[error] 
+[error] Error: An unexpected error has occurred.
