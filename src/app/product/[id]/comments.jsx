@@ -1,150 +1,87 @@
 "use client";
 
-import "@fontsource-variable/jost";
 import { useEffect, useState } from "react";
 import { db } from "@/firebaseConfig";
-import {
-  collection,
-  addDoc,
-  onSnapshot,
-  query,
-  orderBy,
-  serverTimestamp,
-  doc,
-  getDoc,
-  setDoc,
-} from "firebase/firestore";
+import { collection, addDoc, onSnapshot, query, orderBy, serverTimestamp, doc, getDoc, setDoc } from "firebase/firestore";
 import { getAuth, onAuthStateChanged } from "firebase/auth";
 import { useRouter } from "next/navigation";
-import "@/styles/reviews.css";
+import toast from "react-hot-toast";
+import "@/styles/product.css";
 
 const Comments = ({ product }) => {
   const [loadingComments, setLoadingComments] = useState(true);
   const [user, setUser] = useState(null);
   const [comments, setComments] = useState([]);
   const [newComment, setNewComment] = useState("");
-
   const router = useRouter();
 
-  // Listen for product reviews
   useEffect(() => {
     if (!product?.id) return;
-
-    const commentsRef = collection(db, "products", product.id, "reviews");
-    const q = query(commentsRef, orderBy("createdAt", "desc"));
-
+    const q = query(collection(db, "products", product.id, "reviews"), orderBy("createdAt", "desc"));
     const unsubscribe = onSnapshot(q, (snapshot) => {
-      const fetched = snapshot.docs.map((doc) => ({
-        id: doc.id,
-        ...doc.data(),
-      }));
-      setComments(fetched);
+      setComments(snapshot.docs.map((d) => ({ id: d.id, ...d.data() })));
       setLoadingComments(false);
     });
-
     return () => unsubscribe();
   }, [product?.id]);
 
-  // Get logged-in user
   useEffect(() => {
     const auth = getAuth();
-    onAuthStateChanged(auth, async (usr) => {
+    return onAuthStateChanged(auth, async (usr) => {
       if (usr) {
         try {
-          const userRef = doc(db, "users", usr.uid);
-          const userSnap = await getDoc(userRef);
-          if (userSnap.exists()) {
-            setUser({ ...userSnap.data(), uid: usr.uid });
-          } else {
-            alert("Please try again later");
-          }
+          const userSnap = await getDoc(doc(db, "users", usr.uid));
+          if (userSnap.exists()) setUser({ ...userSnap.data(), uid: usr.uid });
+          else toast.error("Could not load your profile. Try again later.");
         } catch (error) {
           console.error("Error fetching user data:", error);
         }
-      } else {
-        console.log("Not logged in");
-        setUser(null);
-      }
+      } else setUser(null);
     });
   }, []);
 
-  const handlePost = async () => {
+  const handlePost = async (event) => {
+    event?.preventDefault();
     if (!newComment.trim()) return;
     if (!user) {
-      alert("You must be logged in to comment");
+      toast.error("Log in to write a review");
       router.push("/login");
       return;
     }
-
     try {
-      const commentData = {
+      const ref = await addDoc(collection(db, "products", product.id, "reviews"), {
         text: newComment,
         createdAt: serverTimestamp(),
         userId: user.uid,
         userName: user.name || "Anonymous",
-      };
-
-      const productReviewRef = await addDoc(
-        collection(db, "products", product.id, "reviews"),
-        commentData
-      );
-
-      await setDoc(doc(db, "recentReviews", productReviewRef.id), {
-        productId: product.id,
-        reviewId: productReviewRef.id,
-        createdAt: serverTimestamp(),
       });
-
+      await setDoc(doc(db, "recentReviews", ref.id), { productId: product.id, reviewId: ref.id, createdAt: serverTimestamp() });
       setNewComment("");
     } catch (err) {
       console.error("Error posting comment:", err);
+      toast.error("Could not post your review");
     }
   };
 
   return (
-    <div
-      id="product-reviews"
-      style={{ minHeight: "400px", fontFamily: "Jost Variable" }}
-      className="container p-3 mt-4"
-    >
-      <hr />
-      <h4>Reviews</h4>
-      <div className="d-flex gap-2 mb-3">
-        <input
-          style={{ fontFamily: "Jost Variable" }}
-          type="text"
-          className="form-control rounded-0"
-          value={newComment}
-          onChange={(e) => setNewComment(e.target.value)}
-          placeholder="Write a Review..."
-        />
-        <button
-          style={{ fontFamily: "Jost Variable" }}
-          onClick={handlePost}
-          className="btn btn-primary rounded-0"
-        >
-          Post
-        </button>
-      </div>
-
-      <ul className="list-group">
+    <section id="product-reviews" className="pdp-section pdp-reviews">
+      <h2>Reviews{comments.length > 0 && <span> ({comments.length})</span>}</h2>
+      <form className="pdp-review-form" onSubmit={handlePost}>
+        <input type="text" aria-label="Write a review" value={newComment} onChange={(e) => setNewComment(e.target.value)} placeholder="Write a review" />
+        <button type="submit">Post</button>
+      </form>
+      <ul>
         {loadingComments ? (
-          [...Array(3)].map((_, idx) => (
-            <li key={idx} className="list-group-item">
-              <div className="skeleton skeleton-comment"></div>
-            </li>
-          ))
+          [0, 1].map((i) => <li key={i} className="pdp-review-skeleton" />)
         ) : comments.length > 0 ? (
-          comments.map((comment) => (
-            <li key={comment.id} className="list-group-item border-0">
-              <strong>{comment.userName}: </strong> {comment.text}
-            </li>
+          comments.map((c) => (
+            <li key={c.id}><b>{c.userName}</b><p>{c.text}</p></li>
           ))
         ) : (
-          <li className="list-group-item text-muted">No Reviews yet.</li>
+          <li className="pdp-empty">No reviews yet.</li>
         )}
       </ul>
-    </div>
+    </section>
   );
 };
 
