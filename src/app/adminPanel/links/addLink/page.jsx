@@ -1,84 +1,43 @@
 "use client";
 
 import { useState } from "react";
-import { db } from "@/firebaseConfig"; // adjust path based on your project
+import Link from "next/link";
+import { db } from "@/firebaseConfig";
 import { collection, addDoc, doc } from "firebase/firestore";
+import toast from "react-hot-toast";
+import "@/styles/admin.css";
 
 export default function AddLink() {
   const [formData, setFormData] = useState({ name: "", path: "" });
   const [loading, setLoading] = useState(false);
 
-  const handleChange = (e) => {
-    setFormData((prev) => ({ ...prev, [e.target.name]: e.target.value }));
-  };
+  const handleChange = (e) => setFormData((prev) => ({ ...prev, [e.target.name]: e.target.value }));
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
     try {
-      // Correct Firestore path: admin/{docId}/links
-      const adminDocRef = doc(db, "admin", "links");
-      const linksCollectionRef = collection(adminDocRef, "links");
-      await addDoc(linksCollectionRef, formData);
-
-      alert("Link added successfully!");
+      await addDoc(collection(doc(db, "admin", "links"), "links"), formData);
+      toast.success("Link added");
       setFormData({ name: "", path: "" });
     } catch (error) {
       console.error("Error adding document: ", error);
-      alert("Error adding link. Please try again.");
+      toast.error("Error adding link. Please try again.");
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="d-flex flex-column justify-content-center align-items-center">
-      <div className="mt-5">
-        <h2>Add Navbar Link</h2>
-      </div>
-
-      <form
-        onSubmit={handleSubmit}
-        className="mt-2 flex-column border p-2 rounded col-12 col-md-8"
-      >
-        <div className="d-flex justify-content-center align-items-center">
-          <label className="block me-2">Name:</label>
-          <input
-            type="text"
-            name="name"
-            value={formData.name}
-            onChange={handleChange}
-            className="w-full p-2 rounded"
-            required
-          />
-        </div>
-
-        <div className="mt-2 d-flex justify-content-center align-items-center">
-          <label className="block me-2">Path:</label>
-          <input
-            type="text"
-            name="path"
-            value={formData.path}
-            onChange={handleChange}
-            className="w-full p-2 rounded"
-            required
-          />
-        </div>
-
-        <button
-          type="submit"
-          className="mt-2 mx-auto btn btn-primary px-4 py-2 d-flex align-items-center justify-content-center"
-          disabled={loading}
-        >
-          {loading && (
-            <span
-              className="spinner-border spinner-border-sm me-2"
-              role="status"
-              aria-hidden="true"
-            ></span>
-          )}
-          {loading ? "Submitting..." : "Submit"}
-        </button>
+    <div className="adm-center">
+      <header className="adm-center-head">
+        <h1>Add Navbar Link</h1>
+        <p><Link href="/adminPanel/links" className="adm-back">Back to all links</Link></p>
+      </header>
+      <form className="adm-card adm-form" onSubmit={handleSubmit}>
+        <label>Name<input className="adm-input" type="text" name="name" value={formData.name} onChange={handleChange} placeholder="Jackets" required /></label>
+        <label>Path<input className="adm-input" type="text" name="path" value={formData.path} onChange={handleChange} placeholder="/jackets" required /></label>
+        <button type="submit" className="adm-btn adm-btn-solid is-tall" disabled={loading}>{loading ? "Saving…" : "Add link"}</button>
       </form>
     </div>
   );

@@ -1,7 +1,11 @@
+"use client";
+import { usePathname } from "next/navigation";
 import Link from "next/link";
 
 const categories = [["Jackets", "/jackets"], ["Jeans", "/jeans-for-men"], ["Shirts", "/shirts-for-men"], ["T-Shirts", "/tshirts-for-men"], ["Joggers", "/joggers-for-men"]];
 export default function StoreFooter() {
+  const pathname = usePathname();
+  if (pathname?.startsWith("/adminPanel")) return null;
   return <footer className="store-footer">
     <div className="store-footer-grid">
       <div className="store-footer-brand"><Link href="/" className="store-footer-wordmark">KUMAR<span>FASHION STORE</span></Link><p>Everyday clothing, made in Sonipat.</p><Link href="/contact" className="store-footer-contact">Get in touch <span>↗</span></Link></div>

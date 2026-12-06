@@ -1,122 +1,83 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { db, storage } from "@/firebaseConfig"; // adjust import path
+import { db, storage } from "@/firebaseConfig";
 import { collection, getDocs, doc, deleteDoc } from "firebase/firestore";
 import { ref, deleteObject } from "firebase/storage";
 import Link from "next/link";
-import "bootstrap/dist/css/bootstrap.min.css";
+import toast from "react-hot-toast";
+import "@/styles/admin.css";
 
 export default function ProductsWeOffer() {
-  const [products, setProducts] = useState([]);
+  const [products, setProducts] = useState(null);
 
   useEffect(() => {
-    fetchProducts();
+    getDocs(collection(db, "admin", "productsWeOffer", "products"))
+      .then((snapshot) => setProducts(snapshot.docs.map((d) => ({ id: d.id, ...d.data() }))))
+      .catch((error) => { console.error("Error fetching products: ", error); setProducts([]); });
   }, []);
 
-  const fetchProducts = async () => {
+  const handleDelete = async (product) => {
+    if (!window.confirm("Are you sure you want to delete this product?")) return;
     try {
-      const querySnapshot = await getDocs(
-        collection(db, "admin", "productsWeOffer", "products")
-      );
-      const productsArray = querySnapshot.docs.map((doc) => ({
-        id: doc.id,
-        ...doc.data(),
-      }));
-      setProducts(productsArray);
-    } catch (error) {
-      console.error("Error fetching products: ", error);
-    }
-  };
-
-  const handleDelete = async (productId, imgSrc) => {
-    const confirmDelete = window.confirm(
-      "Are you sure you want to delete this product?"
-    );
-    if (!confirmDelete) return;
-
-    try {
-      // Extract file path from image URL
-      const fileName = imgSrc.split("/o/")[1].split("?")[0];
-      const storageRef = ref(storage, decodeURIComponent(fileName));
-
-      // Delete image from storage
-      await deleteObject(storageRef);
-
-      // Delete Firestore doc
-      await deleteDoc(
-        doc(db, "admin", "productsWeOffer", "products", productId)
-      );
-
-      // Update UI
-      setProducts((prev) => prev.filter((p) => p.id !== productId));
-
-      alert("Product and image deleted successfully!");
+      // Remove the image from storage first (when the URL points at Firebase Storage)
+      if (product.imgSrc && product.imgSrc.includes("/o/")) {
+        const filePath = decodeURIComponent(product.imgSrc.split("/o/")[1].split("?")[0]);
+        try { await deleteObject(ref(storage, filePath)); } catch (error) { console.warn("Image already removed:", error.code); }
+      }
+      await deleteDoc(doc(db, "admin", "productsWeOffer", "products", product.id));
+      setProducts((prev) => prev.filter((p) => p.id !== product.id));
+      toast.success("Product deleted");
     } catch (error) {
       console.error("Error deleting product:", error);
-      alert("Failed to delete product.");
+      toast.error("Failed to delete product");
     }
   };
+
+  const count = products?.length || 0;
 
   return (
     <>
-      <div className="container mt-3">
-        <Link className="btn btn-primary" href="/adminPanel/productsWeOffer/add">
-          Add Products
+      <header className="adm-page-head is-split is-flush">
+        <div>
+          <div className="adm-eyebrow-row">
+            <span className="adm-label adm-eyebrow">Catalog showcase</span>
+            {products && <span className="adm-label adm-count">{count} {count === 1 ? "item" : "items"}</span>}
+          </div>
+          <h1>Products We Offer</h1>
+        </div>
+        <Link href="/adminPanel/productsWeOffer/add" className="adm-cta is-xl">
+          <img src="/admin/add-circle.svg" alt="" width="18" height="18" />
+          <span>ADD PRODUCTS</span>
         </Link>
-      </div>
+      </header>
 
-      <div className="container mt-4">
-        <h2 className="text-center mb-4">All Products</h2>
-        <div className="row">
-          {products.length > 0 ? (
-            products.map((product) => (
-              <div
-                key={product.id}
-                className="col-lg-3 col-md-6 col-sm-12 mb-4"
-              >
-                <div className="card shadow-sm text-center">
-                  <img
-                    src={product.imgSrc}
-                    className="card-img-top"
-                    alt={product.name}
-                    style={{
-                      height: "200px",
-                      width: "300px",
-                      objectFit: "contain",
-                    }}
-                  />
-                  <div className="card-body">
-                    <h5 className="card-title">{product.path}</h5>
-                    <div className="d-flex justify-content-center align-items-center">
-                      <a
-                        href={product.path}
-                        className="btn btn-primary"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >
-                        View Product
-                      </a>
-                      <button
-                        className="m-0 ms-2 btn btn-danger"
-                        onClick={() =>
-                          handleDelete(product.id, product.imgSrc)
-                        }
-                      >
-                        Delete
-                      </button>
-                    </div>
-                  </div>
+      {products === null ? (
+        <p className="adm-loading">Loading products</p>
+      ) : products.length === 0 ? (
+        <p className="adm-loading">No products yet.</p>
+      ) : (
+        <div className="adm-showcase">
+          {products.map((product) => (
+            <article className="adm-showcase-card" key={product.id}>
+              <div className="adm-showcase-media">
+                {product.imgSrc ? <img src={product.imgSrc} alt={product.name || ""} loading="lazy" /> : <div className="adm-noimg">No image</div>}
+                {product.name && <span className="adm-showcase-pill adm-label">{product.name}</span>}
+              </div>
+              <div className="adm-showcase-body">
+                <div>
+                  <h2>{product.name || "Untitled"}</h2>
+                  <p className="adm-link-path is-small">{product.path}</p>
+                </div>
+                <div className="adm-showcase-actions">
+                  <a className="adm-btn adm-btn-solid is-small is-grow" href={product.path} target="_blank" rel="noopener noreferrer">View Product</a>
+                  <button type="button" className="adm-btn adm-btn-plain is-small is-danger-soft" onClick={() => handleDelete(product)}>Delete</button>
                 </div>
               </div>
-            ))
-          ) : (
-            <div className="col-12 text-center">
-              <p>Loading products...</p>
-            </div>
-          )}
+            </article>
+          ))}
         </div>
-      </div>
+      )}
     </>
   );
 }

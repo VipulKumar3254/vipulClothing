@@ -2,15 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { db } from "@/firebaseConfig";
-import {
-  collection,
-  query,
-  orderBy,
-  limit,
-  getDocs,
-  doc,
-  getDoc,
-} from "firebase/firestore";
+import { collection, query, orderBy, limit, getDocs, doc, getDoc } from "firebase/firestore";
 import ProductInfo from "./ProductInfo";
 
 export default function RecentReviews() {
@@ -20,68 +12,47 @@ export default function RecentReviews() {
   useEffect(() => {
     const fetchRecentReviews = async () => {
       try {
-        const recentRef = collection(db, "recentReviews");
-        const recentQuery = query(recentRef, orderBy("createdAt", "desc"), limit(10));
-        const snapshot = await getDocs(recentQuery);
-
-        const fetchedReviews = await Promise.all(
+        const snapshot = await getDocs(query(collection(db, "recentReviews"), orderBy("createdAt", "desc"), limit(10)));
+        const fetched = await Promise.all(
           snapshot.docs.map(async (refDoc) => {
             const { productId, reviewId } = refDoc.data();
             const reviewDoc = await getDoc(doc(db, `products/${productId}/reviews/${reviewId}`));
-
-            if (reviewDoc.exists()) {
-              return {
-                id: reviewId,
-                productId,
-                ...reviewDoc.data(),
-              };
-            }
-            return null;
+            return reviewDoc.exists() ? { id: reviewId, productId, ...reviewDoc.data() } : null;
           })
         );
-
-        setReviews(fetchedReviews.filter(Boolean)); // remove nulls
+        setReviews(fetched.filter(Boolean));
       } catch (error) {
         console.error("Error fetching reviews:", error);
       } finally {
         setLoading(false);
       }
     };
-
     fetchRecentReviews();
   }, []);
 
   return (
-    <div className="container bg-white py-3">
-      <h4 className="mb-3">Recent Reviews</h4>
+    <section className="adm-card adm-reviews-card">
+      <div className="adm-card-head">
+        <h2>Recent Reviews</h2>
+        <span className="adm-label adm-muted-label">Latest</span>
+      </div>
       {loading ? (
-        <div className="text-center py-4">
-          <div className="spinner-border text-primary" role="status">
-            <span className="visually-hidden">Loading...</span>
-          </div>
-        </div>
+        <p className="adm-empty">Loading reviews</p>
       ) : reviews.length === 0 ? (
-        <p>No recent reviews found.</p>
+        <p className="adm-empty">No recent reviews.</p>
       ) : (
-        <div className="row">
+        <div className="adm-review-list">
           {reviews.map((review) => (
-            <div className="col-md-6 mb-3" key={review.id}>
-              <div className="card shadow-sm h-100">
-                <div className="card-body">
-                  <ProductInfo productId={review.productId} />
-
-                  {/* Review content */}
-                  <p className="mb-1 mt-2">Review: <br /> {review.text}</p>
-                  <small className="text-muted">
-                    {review.createdAt?.seconds &&
-                      new Date(review.createdAt.seconds * 1000).toLocaleString()}
-                  </small>
-                </div>
-              </div>
-            </div>
+            <article className="adm-review" key={review.id}>
+              <ProductInfo productId={review.productId} />
+              <blockquote>{review.text}</blockquote>
+              {review.createdAt?.seconds && (
+                <time>{new Date(review.createdAt.seconds * 1000).toLocaleString("en-IN")}</time>
+              )}
+            </article>
           ))}
         </div>
       )}
-    </div>
+    </section>
   );
 }

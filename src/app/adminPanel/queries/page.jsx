@@ -1,112 +1,106 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import { Suspense, useEffect, useMemo, useState } from "react";
 import { collection, getDocs, query, orderBy, updateDoc, doc } from "firebase/firestore";
+import { useSearchParams } from "next/navigation";
 import { db } from "@/firebaseConfig";
 import toast from "react-hot-toast";
+import "@/styles/admin.css";
 
-const UserQueries = () => {
-  const [queries, setQueries] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [filter, setFilter] = useState("all"); // all | solved | unsolved
+const FILTERS = [["all", "All"], ["unsolved", "Pending"], ["solved", "Solved"]];
 
-  const fetchQueries = async () => {
-    try {
-      const q = query(collection(db, "concerns"), orderBy("timestamp", "desc"));
-      const querySnapshot = await getDocs(q);
-      const results = querySnapshot.docs.map((docSnap) => ({
-        id: docSnap.id,
-        solved: docSnap.data().solved || false, // read from Firestore or default
-        ...docSnap.data(),
-      }));
-      setQueries(results);
-    } catch (error) {
-      console.error("Error fetching user queries:", error);
-    } finally {
-      setLoading(false);
-    }
-  };
+function UserQueries() {
+  const [queries, setQueries] = useState(null);
+  const [filter, setFilter] = useState("all");
+  const q = (useSearchParams().get("q") || "").trim().toLowerCase();
+
+  useEffect(() => {
+    getDocs(query(collection(db, "concerns"), orderBy("timestamp", "desc")))
+      .then((snap) => setQueries(snap.docs.map((d) => ({ id: d.id, ...d.data(), solved: d.data().solved || false }))))
+      .catch((error) => { console.error("Error fetching user queries:", error); setQueries([]); });
+  }, []);
 
   const markAsSolved = async (id) => {
     try {
-      const queryRef = doc(db, "concerns", id);
-      await updateDoc(queryRef, { solved: true });
-      setQueries((prev) =>
-        prev.map((q) => (q.id === id ? { ...q, solved: true } : q))
-      );
-      toast.success("Marked as solved!");
+      await updateDoc(doc(db, "concerns", id), { solved: true });
+      setQueries((prev) => prev.map((item) => (item.id === id ? { ...item, solved: true } : item)));
+      toast.success("Marked as solved");
     } catch (error) {
       console.error("Error marking query as solved:", error);
-      toast.error("Failed to mark as solved.");
+      toast.error("Failed to mark as solved");
     }
   };
 
-  useEffect(() => {
-    fetchQueries();
-  }, []);
+  const counts = useMemo(() => {
+    const all = queries || [];
+    return { all: all.length, solved: all.filter((x) => x.solved).length, unsolved: all.filter((x) => !x.solved).length };
+  }, [queries]);
 
-  const filteredQueries = queries.filter((q) => {
-    if (filter === "solved") return q.solved === true;
-    if (filter === "unsolved") return !q.solved;
+  const visible = useMemo(() => (queries || []).filter((item) => {
+    if (filter === "solved" && !item.solved) return false;
+    if (filter === "unsolved" && item.solved) return false;
+    if (q) return [item.name, item.phone, item.query].filter(Boolean).some((t) => String(t).toLowerCase().includes(q));
     return true;
-  });
-
-  if (loading) {
-    return <div className="text-center mt-5">Loading queries...</div>;
-  }
-
-  if (filteredQueries.length === 0) {
-    return <div className="text-center mt-5">No user queries found.</div>;
-  }
+  }), [queries, filter, q]);
 
   return (
-    <div className="container mt-4">
-      <h2 className="mb-4 text-center">User Queries</h2>
+    <div className="adm-narrow">
+      <header className="adm-page-head is-tight">
+        <h1>User Queries</h1>
+        <p>Review customer inquiries, support messages, and resolution status.</p>
+      </header>
 
-      {/* Filter dropdown */}
-      <div className="mb-3 text-start">
-        <select
-          className="form-select w-auto d-inline-block"
-          value={filter}
-          onChange={(e) => setFilter(e.target.value)}
-        >
-          <option value="all">All</option>
-          <option value="unsolved">Unsolved</option>
-          <option value="solved">Solved</option>
-        </select>
+      <div className="adm-toolbar is-compact">
+        <div className="adm-pills" role="group" aria-label="Filter queries by status">
+          {FILTERS.map(([key, label]) => (
+            <button type="button" key={key} className="adm-pill" aria-pressed={filter === key} onClick={() => setFilter(key)}>{label} ({counts[key]})</button>
+          ))}
+        </div>
+        <label className="adm-status-filter">
+          <span className="adm-label">Status</span>
+          <span className="adm-select is-small">
+            <select value={filter} onChange={(e) => setFilter(e.target.value)} aria-label="Status">
+              {FILTERS.map(([key, label]) => <option key={key} value={key}>{label}</option>)}
+            </select>
+            <img src="/admin/select-chevron.svg" alt="" />
+          </span>
+        </label>
       </div>
 
-      {/* Query list */}
-      <ul className="list-group">
-        {filteredQueries.map((query) => (
-          <li
-            key={query.id}
-            className="list-group-item d-flex justify-content-between align-items-start"
-          >
-            <div>
-              <h5>
-                {query.name}{" "}
-                {query.solved && <span className="badge bg-success">Solved</span>}
-              </h5>
-              <p className="m-0">{query.phone}</p>
-              <p className="mb-1">{query.query}</p>
-              <small className="text-muted">
-                {query.timestamp?.toDate().toLocaleString() || "No timestamp"}
-              </small>
-            </div>
-            {!query.solved && (
-              <button
-                className="btn btn-sm btn-success"
-                onClick={() => markAsSolved(query.id)}
-              >
-                Mark Solved
-              </button>
-            )}
-          </li>
-        ))}
-      </ul>
+      {queries === null ? (
+        <p className="adm-loading">Loading queries</p>
+      ) : visible.length === 0 ? (
+        <p className="adm-loading">{q ? `No queries match “${q}”.` : "No user queries found."}</p>
+      ) : (
+        <div className="adm-queries">
+          {visible.map((item) => (
+            <article className="adm-card adm-query" key={item.id}>
+              <div className="adm-query-head">
+                <div className="adm-query-who">
+                  <div className="adm-query-name">
+                    <h2>{item.name}</h2>
+                    {item.solved && <span className="adm-solved"><i />Solved</span>}
+                  </div>
+                  <p className="adm-query-phone"><img src="/admin/phone.svg" alt="" width="15" height="15" />{item.phone}</p>
+                </div>
+                <div className="adm-query-meta">
+                  <time>{item.timestamp?.toDate ? item.timestamp.toDate().toLocaleString() : "No timestamp"}</time>
+                  {!item.solved && <button type="button" className="adm-btn adm-btn-solid is-small" onClick={() => markAsSolved(item.id)}>Mark Solved</button>}
+                </div>
+              </div>
+              <p className="adm-query-body">{item.query}</p>
+            </article>
+          ))}
+        </div>
+      )}
     </div>
   );
-};
+}
 
-export default UserQueries;
+export default function UserQueriesPage() {
+  return (
+    <Suspense fallback={<p className="adm-loading">Loading queries</p>}>
+      <UserQueries />
+    </Suspense>
+  );
+}
