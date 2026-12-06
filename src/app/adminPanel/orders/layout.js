@@ -1,21 +1,9 @@
 import 'bootstrap/dist/css/bootstrap.min.css';         // Bootstrap CSS
 import 'bootstrap-icons/font/bootstrap-icons.css';     // Bootstrap Icons
-<<<<<<< HEAD
 import "@fontsource-variable/jost";
 import AdminPanelLinks from '@/components/admin/AdminPanelLinks';
 
 
-=======
-import { Jost } from 'next/font/google';               // Example Google Font
-import AdminPanelLinks from '@/components/admin/AdminPanelLinks';
-
-// Load Jost font
-const jost = Jost({
-  subsets: ['latin'],
-  weight: ['400', '500', '700'],
-  variable: '--font-jost'
-});
->>>>>>> origin/master
 
 export const metadata = {
   title: 'Kumar Fashion Store',
@@ -24,11 +12,7 @@ export const metadata = {
 
 export default function orders({ children }) {
   return (
-<<<<<<< HEAD
     <html lang="en">
-=======
-    <html lang="en" className={jost.variable}>
->>>>>>> origin/master
       <body>
         {/* Navbar could be here if global */}
         
