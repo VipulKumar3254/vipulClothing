@@ -1,5 +1,4 @@
 {
-  "/[productCategory]/page": "/[productCategory]",
   "/_global-error/page": "/_global-error",
   "/_not-found/page": "/_not-found",
   "/about/man/page": "/about/man",
@@ -14,6 +13,7 @@
   "/adminPanel/productsWeOffer/add/page": "/adminPanel/productsWeOffer/add",
   "/adminPanel/productsWeOffer/page": "/adminPanel/productsWeOffer",
   "/adminPanel/queries/page": "/adminPanel/queries",
+  "/adminPanel/updateProduct/[id]/page": "/adminPanel/updateProduct/[id]",
   "/adminPanel/upload/page": "/adminPanel/upload",
   "/adminPanel/users/page": "/adminPanel/users",
   "/allDeals/page": "/allDeals",
@@ -25,6 +25,9 @@
   "/favicon.ico/route": "/favicon.ico",
   "/icon0.svg/route": "/icon0.svg",
   "/icon1.png/route": "/icon1.png",
+  "/jackets/page": "/jackets",
+  "/jeans-for-men/page": "/jeans-for-men",
+  "/joggers-for-men/page": "/joggers-for-men",
   "/login/page": "/login",
   "/manifest.json/route": "/manifest.json",
   "/newArrivals/page": "/newArrivals",
@@ -32,10 +35,13 @@
   "/page": "/",
   "/privacyPolicy/page": "/privacyPolicy",
   "/product/[id]/page": "/product/[id]",
+  "/products-under-400/page": "/products-under-400",
   "/profile/page": "/profile",
   "/robots.txt/route": "/robots.txt",
   "/search/page": "/search",
+  "/shirts-for-men/page": "/shirts-for-men",
   "/sitemap.xml/route": "/sitemap.xml",
   "/termsConditions/page": "/termsConditions",
+  "/tshirts-for-men/page": "/tshirts-for-men",
   "/wishList/page": "/wishList"
 }

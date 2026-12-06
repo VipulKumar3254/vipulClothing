@@ -24,7 +24,7 @@ export default async function StoreCatalog({ title, category, maxPrice, searchPa
 
   return <main className="store-catalog">
     <div className="store-breadcrumb"><Link href="/">Home</Link> / {title}</div>
-    <div className="store-catalog-heading"><div><span className="store-eyebrow">KUMAR FASHION STORE</span><h1>{title}</h1></div><p>Everyday style, selected for you.</p></div>
+    <div className="store-catalog-heading"><div><span className="store-eyebrow">Kumar Fashion Store</span><h1>{title}</h1></div><p>Everyday clothing, made in Sonipat.</p></div>
     <CatalogSortControl count={products.length} sort={params?.sort || ""} />
     {products.length ? <div className="store-catalog-grid">{products.map((product,index)=><StoreProductTile key={product.id} product={product} index={index}/>)}</div> : <p className="store-empty">There are no {title.toLowerCase()} to show right now. Explore <Link href="/newArrivals">new arrivals</Link>.</p>}
   </main>;

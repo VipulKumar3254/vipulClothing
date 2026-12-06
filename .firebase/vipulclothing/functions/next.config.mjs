@@ -1,11 +1,10 @@
-// next.config.mjs
-var nextConfig = {
-  images: {
-    domains: ["firebasestorage.googleapis.com"]
-  },
-  serverComponentsExternalPackages: ["firebase-admin"]
+/** @type {import('next').NextConfig} */
+const nextConfig = {
+    images:{
+        domains:['firebasestorage.googleapis.com'],
+         
+    },
+     serverExternalPackages: ["firebase-admin"],
 };
-var next_config_default = nextConfig;
-export {
-  next_config_default as default
-};
+
+export default nextConfig;

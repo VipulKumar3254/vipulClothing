@@ -46,32 +46,10 @@ function Heading({ eyebrow, children, href, link = "Explore all" }) {
         <span>{eyebrow}</span>
         <h2>{children}</h2>
       </div>
-      {href && <Link href={href}>{link} ↗</Link>}
+      {href && <Link href={href}>{link} <i className="bi bi-arrow-up-right" aria-hidden="true" /></Link>}
     </div>
   );
 }
-function FlashCountdown() {
-  const [seconds, setSeconds] = useState(8 * 3600 + 42 * 60 + 19);
-  useEffect(() => {
-    const id = setInterval(
-      () => setSeconds((v) => (v > 0 ? v - 1 : 8 * 3600 + 42 * 60 + 19)),
-      1000,
-    );
-    return () => clearInterval(id);
-  }, []);
-  return (
-    <span>
-      {[
-        Math.floor(seconds / 3600),
-        Math.floor((seconds % 3600) / 60),
-        seconds % 60,
-      ]
-        .map((v) => String(v).padStart(2, "0"))
-        .join(" : ")}
-    </span>
-  );
-}
-
 export default function StoreHome() {
   const [deals, setDeals] = useState([]);
   useEffect(() => {
@@ -120,42 +98,19 @@ export default function StoreHome() {
         <section className="store-hero">
           <div className="store-hero-desktop">
             <div className="store-hero-editorial">
-              <span className="store-hero-badge">
-                <i />
-                SUMMER VIBES • DROP 01
-              </span>
-              <span className="store-hero-kicker">SONIPAT • NEW SEASON</span>
-              <h1>
-                Summer ’25
-                <br />
-                <em>New Collection</em>
-              </h1>
+              <span className="store-hero-kicker">Made in Sonipat</span>
+              <h1>Summer ’25 collection</h1>
               <p>
-                Light and breezy fits for the season. Crafted for effortless
-                everyday elegance, durable movement, and refined understated
-                silhouette.
+                Light cotton tees, polos and joggers, cut and stitched in our
+                Gyaspur workshop. Prices start at ₹250.
               </p>
               <div className="store-hero-actions">
                 <Link className="store-dark-button" href="/newArrivals">
-                  Shop now <span aria-hidden="true">→</span>
+                  Shop new arrivals
                 </Link>
                 <Link className="store-outline-button" href="/jackets">
                   Explore lookbook
                 </Link>
-              </div>
-              <div className="store-hero-stats">
-                <div>
-                  <b>100%</b>
-                  <span>Pure Cotton Weaves</span>
-                </div>
-                <div>
-                  <b>₹250+</b>
-                  <span>Starting Price Point</span>
-                </div>
-                <div>
-                  <b>4.9★</b>
-                  <span>Verified Shoppers</span>
-                </div>
               </div>
             </div>
             <div className="store-hero-mosaic">
@@ -168,28 +123,28 @@ export default function StoreHome() {
                     priority
                     sizes="(max-width: 1100px) 48vw, 32vw"
                   />
-                  <span className="store-hero-chip">FEATURED POLO</span>
+                  <span className="store-hero-chip">Featured polo</span>
                 </Link>
                 <Link href="/newArrivals" className="store-hero-caption">
                   <span>
-                    <small>CAPSULE WARDROBE</small>
+                    <small>Capsule wardrobe</small>
                     <b>Earth Tone Layering</b>
                   </span>
-                  <i aria-hidden="true">↗</i>
+                  <i className="bi bi-arrow-up-right" aria-hidden="true" />
                 </Link>
               </div>
               <div className="store-hero-col-side">
                 <Link href="/about" className="store-hero-note-card">
-                  <span>SPECIAL LAUNCH</span>
+                  <span>From the workshop</span>
                   <strong>
                     Handpicked
                     <br />
-                    Silhouettes
+                    silhouettes
                   </strong>
                   <small>
-                    From Gyaspur, Sonipat workshop to all
+                    Made in Gyaspur, Sonipat and
                     <br />
-                    states in India.
+                    shipped across India.
                   </small>
                 </Link>
                 <Link href="/jackets" className="store-hero-secondary-photo">
@@ -199,7 +154,7 @@ export default function StoreHome() {
                     fill
                     sizes="22vw"
                   />
-                  <span className="store-hero-chip">JACKETS • NEW IN</span>
+                  <span className="store-hero-chip">Jackets, new in</span>
                 </Link>
               </div>
             </div>
@@ -214,14 +169,13 @@ export default function StoreHome() {
                 sizes="100vw"
               />
               <div className="store-mobile-hero-tag">
-                <i /> SUMMER ’25 DROP
+                Summer ’25
               </div>
               <div className="store-mobile-hero-overlay">
-                <span>ATELIER COLLECTION</span>
-                <h1>Summer Vibes</h1>
+                <span>Summer collection</span>
+                <h1>Summer ’25</h1>
                 <p>
-                  Light, breathable woven fits meticulously curated for
-                  effortless warm-weather tailoring.
+                  Light cotton tees, polos and joggers for warm weather.
                 </p>
                 <div>
                   <Link href="/newArrivals">Shop now</Link>
@@ -229,7 +183,7 @@ export default function StoreHome() {
                     aria-label="Explore summer looks"
                     href="/shirts-for-men"
                   >
-                    ↗
+                    <i className="bi bi-arrow-up-right" aria-hidden="true" />
                   </Link>
                 </div>
               </div>
@@ -240,14 +194,14 @@ export default function StoreHome() {
         <section className="store-promises">
           <div className="store-promises-inner">
             {[
-              ["shipping", "Pan-India Shipping", "Free on orders above ₹999"],
-              ["returns", "7-Day Easy Returns", "Hassle-free doorstep pickup"],
+              ["shipping", "Shipping across India", "Free above ₹999"],
+              ["returns", "7-day returns", "Doorstep pickup"],
               [
                 "genuine",
-                "100% Genuine Apparel",
-                "Direct from Sonipat atelier",
+                "Made in Sonipat",
+                "Sold direct from our workshop",
               ],
-              ["support", "Instant Support", "+91 8307949189 • Direct"],
+              ["support", "Support", "+91 8307949189"],
             ].map(([icon, title, text]) => (
               <div className="store-promise" key={icon}>
                 <span className="store-promise-icon">
@@ -269,17 +223,16 @@ export default function StoreHome() {
 
       <section className="store-summer">
         <div className="store-summer-copy">
-          <span className="store-eyebrow">✳ &nbsp; COMFORT CAPSULE</span>
+          <span className="store-eyebrow">Comfort capsule</span>
           <h2>Summer Vibes</h2>
           <p>
-            Light and breezy fits for the season. Ultra-soft breathable fleece
-            joggers available in Forest Olive, Charcoal Bark, and Deep Navy.
+            Soft fleece joggers in Forest Olive, Charcoal Bark and Deep Navy.
           </p>
           <div className="store-summer-actions">
             <Link className="store-dark-button" href="/joggers-for-men">
-              Shop joggers ↗
+              Shop joggers
             </Link>
-            <strong>Starting at ₹499</strong>
+            <strong>From ₹499</strong>
           </div>
         </div>
         <div className="store-summer-photo">
@@ -289,21 +242,21 @@ export default function StoreHome() {
             fill
             sizes="50vw"
           />
-          <span>THE COMFORT CAPSULE</span>
+          <span>Comfort capsule</span>
         </div>
       </section>
 
       <section className="store-section store-shop-categories">
         <div className="store-category-heading">
           <Heading
-            eyebrow="CURATED SELECTION"
+            eyebrow="Curated selection"
             href="/newArrivals"
-            link="All items ↗"
+            link="All items"
           >
             Shop by category
           </Heading>
           <p>
-            Find your fit in our considered selection of everyday essentials.
+            Everyday essentials, sorted by what you wear.
           </p>
         </div>
         <div className="store-category-grid">
@@ -318,7 +271,7 @@ export default function StoreHome() {
                 />
                 <span className="store-category-overlay">
                   <b>{name}</b>
-                  <i>↗</i>
+                  <i className="bi bi-arrow-up-right" aria-hidden="true" />
                 </span>
               </div>
             </Link>
@@ -352,37 +305,31 @@ export default function StoreHome() {
             sizes="(max-width: 1000px) 100vw, 58vw"
           />
           <div className="store-offer-alert">
-            <b>LIMITED STOCK ALERT</b>
-            <span>
-              Over 840+ items dispatched this week from
-              <br />
-              Gyaspur facility.
-            </span>
+            <b>Dispatched from Gyaspur</b>
+            <span>Every order ships from our Sonipat workshop.</span>
           </div>
         </div>
         <div className="store-offer-copy">
           <div className="store-offer-top">
             <span className="store-offer-badge">
               <img src="/stitch-assets/offer/tag.svg" alt="" />
-              SIGNATURE MEGA OFFER
+              Offer
             </span>
             <h2>
-              Get any Product at
+              Any product
               <br />
-              <em>250/- only</em>
+              <em>₹250</em>
             </h2>
             <p>
-              Don’t miss the chance to upgrade your wardrobe with our affordable
-              premium collection. Unbeatable value across selected seasonal
-              essentials.
+              Selected tees, polos and summer shorts at one price.
             </p>
           </div>
           <div className="store-offer-bottom">
             <ul>
               {[
-                "Selected Tees, Polos & Summer Shorts included",
-                "Direct manufacturing pricing • No middlemen",
-                "All sizes available from S to 3XL",
+                "Selected tees, polos and summer shorts",
+                "Sold direct, with no middlemen",
+                "Sizes S to 3XL",
               ].map((text) => (
                 <li className="store-offer-li" key={text}>
                   <img src="/stitch-assets/offer/check.svg" alt="" />
@@ -396,35 +343,22 @@ export default function StoreHome() {
           </div>
         </div>
         <div className="store-mobile-flash">
-          <span className="store-mobile-flash-label">
-            <i /> SEASONAL FLASH OFFER
-          </span>
+          <span className="store-mobile-flash-label">Offer</span>
           <h2>
-            Get any Product at <em>₹250/- only</em>
+            Any product at <em>₹250</em>
           </h2>
-          <p>
-            Don’t miss this chance to upgrade your wardrobe with our affordable
-            luxury curation. Limited sizes &amp; early bird availability.
-          </p>
-          <div className="store-flash-countdown">
-            <small>◷ &nbsp; OFFER CLOSES IN:</small>
-            <b>
-              <FlashCountdown />
-            </b>
-          </div>
-          <div className="store-flash-perks">
-            <span>✳ &nbsp; SELECTED STYLES</span>
-            <span>↺ &nbsp; EASY RETURNS</span>
-          </div>
-          <Link href="/products-under-400">CLAIM OFFER NOW &nbsp; ↗</Link>
+          <p>Selected tees, polos and summer shorts at one price.</p>
+          <Link href="/products-under-400">
+            Shop the offer <i className="bi bi-arrow-up-right" aria-hidden="true" />
+          </Link>
         </div>
       </section>
 
       <section className="store-mobile-lookbook">
         <div className="store-mobile-section-heading">
           <div>
-            <span>LOOKBOOK</span>
-            <h2>Curated Pairings</h2>
+            <span>Lookbook</span>
+            <h2>Curated pairings</h2>
           </div>
           <button
             aria-label="Share lookbook"
@@ -438,7 +372,7 @@ export default function StoreHome() {
                   .catch(() => {});
             }}
           >
-            ↗
+            <i className="bi bi-arrow-up-right" aria-hidden="true" />
           </button>
         </div>
         <article className="store-lookbook-card">
@@ -450,8 +384,8 @@ export default function StoreHome() {
               sizes="100vw"
             />
             <div>
-              <span>STYLIST PICK #04</span>
-              <h3>Earth &amp; Ochre Layering</h3>
+              <span>Stylist pick</span>
+              <h3>Earth and ochre layering</h3>
               <p>Heavyweight twill jackets layered over mercerized cotton</p>
             </div>
           </div>
@@ -460,35 +394,23 @@ export default function StoreHome() {
               <b>#1</b>
               <i>#2</i>
             </span>
-            <Link href="/jackets">View complete look ↗</Link>
+            <Link href="/jackets">View the look <i className="bi bi-arrow-up-right" aria-hidden="true" /></Link>
           </div>
         </article>
       </section>
 
       <section className="store-story">
         <div className="store-story-copy">
-          <span className="store-eyebrow">SONIPAT • HARYANA</span>
-          <h2>The Kumar Fashion Story</h2>
+          <span className="store-eyebrow">Sonipat, Haryana</span>
+          <h2>The Kumar Fashion story</h2>
           <p className="store-story-lead">
-            Rooted in Gyaspur, Sonipat, Kumar Fashion Store was founded on a
-            distinct philosophy: authentic Indian textile craftsmanship, refined
-            contemporary cuts, and honest everyday pricing.
+            Kumar Fashion Store is a clothing workshop in Gyaspur, Sonipat. We
+            make everyday clothes in Indian cotton and sell them at honest prices.
           </p>
           <p>
-            We oversee each garment from raw thread weaving to final precision
-            stitching, eliminating markups so discerning individuals can build
-            enduring wardrobes without compromise.
+            We oversee each garment from fabric to final stitch and sell direct,
+            so there is no retail markup on the price you pay.
           </p>
-          <div className="store-story-stats">
-            <div>
-              <b>12,000+</b>
-              <span>Happy Indian Patrons</span>
-            </div>
-            <div>
-              <b>48 Hrs</b>
-              <span>Dispatched Directly</span>
-            </div>
-          </div>
         </div>
         <div className="store-story-photos">
           <div>
@@ -511,36 +433,37 @@ export default function StoreHome() {
       </section>
 
       <section className="store-mobile-atelier">
-        <div className="store-atelier-icon">⌂</div>
+        <div className="store-atelier-icon"><i className="bi bi-shop" aria-hidden="true" /></div>
         <div>
-          <span>FLAGSHIP STORE</span>
-          <h2>Kumar Fashion Atelier</h2>
+          <span>Store</span>
+          <h2>Kumar Fashion, Sonipat</h2>
         </div>
         <p>
-          Experience our bespoke fabrics, tailoring, and complete seasonal
-          collections in person at Sonipat, Haryana.
+          See the fabrics and the full season range in person at our store in Sonipat, Haryana.
         </p>
         <div className="store-atelier-actions">
-          <a href="tel:+918307949189">☎ &nbsp; Call Atelier</a>
+          <a href="tel:+918307949189"><i className="bi bi-telephone" aria-hidden="true" /> Call us</a>
           <a
             href="https://www.instagram.com/vipulkumar_3254/"
             target="_blank"
             rel="noreferrer"
           >
-            ◎ &nbsp; Instagram
+            <i className="bi bi-instagram" aria-hidden="true" /> Instagram
           </a>
         </div>
         <div className="store-atelier-hours">
-          <span>🟢 &nbsp; Mon - Sat: 10AM - 8:30PM</span>
-          <a href="mailto:vipulkumar3254@gmail.com">Support Email</a>
+          <span>
+            <i className="store-status-dot" aria-hidden="true" /> Mon to Sat, 10am to 8:30pm
+          </span>
+          <a href="mailto:vipulkumar3254@gmail.com">Email support</a>
         </div>
       </section>
 
       <section className="store-newsletter">
         <div>
-          <span>✳ &nbsp; THE KUMAR EDIT</span>
-          <h2>Receive drops, offers and style notes</h2>
-          <p>A little inspiration, straight to your inbox.</p>
+          <span>Newsletter</span>
+          <h2>New drops and offers by email</h2>
+          <p>We write when there is something new.</p>
         </div>
         <form
           onSubmit={(e) => {
@@ -553,7 +476,7 @@ export default function StoreHome() {
           <input
             type="email"
             required
-            placeholder="Enter your email"
+            placeholder="Email"
             aria-label="Email address"
           />
           <button type="submit">Subscribe</button>

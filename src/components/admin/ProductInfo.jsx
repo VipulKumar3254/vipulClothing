@@ -2,61 +2,28 @@
 
 import { useEffect, useState } from "react";
 import { doc, getDoc } from "firebase/firestore";
-import { db } from "@/firebaseConfig"; // Use alias path for Next.js
-import Image from "next/image";
+import { db } from "@/firebaseConfig";
+
+const firstPhoto = (photo) => {
+  const first = Array.isArray(photo) ? photo[0] : photo;
+  return typeof first === "string" ? first : first?.url || "";
+};
 
 export default function ProductInfo({ productId }) {
   const [product, setProduct] = useState(null);
 
   useEffect(() => {
-    const fetchProduct = async () => {
-      try {
-        if (!productId) return;
-
-        const productRef = doc(db, "products", productId);
-        const productSnap = await getDoc(productRef);
-
-        if (productSnap.exists()) {
-          setProduct({ id: productSnap.id, ...productSnap.data() });
-        }
-      } catch (error) {
-        console.error("Error fetching product:", error);
-      }
-    };
-
-    fetchProduct();
+    if (!productId) return;
+    getDoc(doc(db, "products", productId))
+      .then((snap) => snap.exists() && setProduct({ id: snap.id, ...snap.data() }))
+      .catch((error) => console.error("Error fetching product:", error));
   }, [productId]);
 
-  if (!product) {
-    return <p>Loading product...</p>;
-  }
-
+  const photo = firstPhoto(product?.photo);
   return (
-    <div className="d-flex align-items-center gap-3 mb-2">
-      <Image
-        src={
-          Array.isArray(product.photo) && product.photo[0]
-            ? product.photo[0]
-            : "https://via.placeholder.com/60"
-        }
-        alt={product.title || "Product"}
-        width={60}
-        height={60}
-        style={{
-          objectFit: "cover",
-          borderRadius: "8px",
-        }}
-      />
-      <strong
-        style={{
-          whiteSpace: "nowrap",
-          overflow: "hidden",
-          textOverflow: "ellipsis",
-          maxWidth: "200px",
-        }}
-      >
-        {product.title || "Untitled Product"}
-      </strong>
+    <div className="adm-product-info">
+      {photo ? <img src={photo} alt="" width="64" height="80" /> : <div className="adm-noimg" />}
+      <strong>{product ? product.title || "Untitled product" : "Loading"}</strong>
     </div>
   );
 }

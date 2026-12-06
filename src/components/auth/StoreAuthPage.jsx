@@ -355,7 +355,7 @@ export default function StoreAuthPage({ mode: initialMode }) {
         onClick={() => signInSocial("google")}
         disabled={loading}
       >
-        <b className="auth-google-mark">G</b>
+        <i className="bi bi-google" aria-hidden="true" />
         <span>Continue with Google</span>
       </button>
       <button
@@ -363,388 +363,249 @@ export default function StoreAuthPage({ mode: initialMode }) {
         onClick={() => signInSocial("apple")}
         disabled={loading}
       >
-        <span className="auth-apple-mark">●</span>
+        <i className="bi bi-apple" aria-hidden="true" />
         <span>Continue with Apple</span>
       </button>
     </div>
   );
+  const messages = (
+    <>
+      {error && (
+        <div className="auth-message error" role="alert">
+          {error}
+        </div>
+      )}
+      {notice && (
+        <div className="auth-message success" role="status">
+          {notice}
+        </div>
+      )}
+    </>
+  );
 
   return (
     <main className={`auth-page auth-${mode}`}>
-      <div className="auth-atmosphere" />
       {mode === "login" ? (
         <div className="auth-login-layout">
-          <section className="auth-login-hero">
+          <section className="auth-photo">
             <Image
               src="/stitch-assets/hd/desktop/story-atelier.jpg"
-              alt="A tailor carefully cutting fabric in the Sonipat workshop"
+              alt="A tailor cutting fabric in the Sonipat workshop"
               fill
               priority
-              sizes="(max-width: 760px) 100vw, 60vw"
+              sizes="(max-width: 860px) 100vw, 55vw"
             />
-            <div className="auth-hero-scrim" />
-            <div className="auth-hero-top">
-              <span>✦ &nbsp; ATELIER PROVENANCE: ROOM 04, GYASPUR</span>
-              <span>BATCH N° 44 &nbsp; • &nbsp; AUTUMN/WINTER EDIT</span>
-            </div>
-            <div className="auth-hero-copy">
-              <span className="auth-guild">✦ &nbsp; THE KUMAR GUILD</span>
-              <h1>
-                Crafted with quiet patience.
-                <br />
-                Woven for honest distinction.
-              </h1>
+            <div className="auth-photo-scrim" />
+            <div className="auth-photo-copy">
+              <h1>Clothes made in Sonipat</h1>
               <p>
-                Every seam tailored in our Sonipat workshop honors architectural
-                balance, durable organic natural fibers, and the dignified
-                spirit of restrained contemporary tailoring.
+                Cut and stitched in our Gyaspur workshop and shipped across
+                India. Sign in to see your orders and saved items.
               </p>
-              <div className="auth-credit">
-                <span className="auth-credit-icon">✧</span>
-                <span>
-                  <b>Join the Kumar Atelier Circle</b>
-                  <small>
-                    Instant ₹250 welcome credit credited upon your first order.
-                  </small>
-                </span>
-                <strong>CODE: ATELIER250</strong>
-              </div>
-              <div className="auth-hero-notes">
-                <span>♧ Zero spam, only private releases</span>
-                <span>◴ Complimentary 7-day doorstep exchange</span>
-              </div>
             </div>
           </section>
-          <section className="auth-login-panel">
-            <div
-              className="auth-tabs"
-              role="tablist"
-              aria-label="Account access"
-            >
+          <section className="auth-panel">
+            <div className="auth-tabs" role="tablist">
               <button
                 type="button"
-                className={mode === "login" ? "active" : ""}
+                role="tab"
+                aria-selected="true"
+                className="active"
                 onClick={() => switchMode("login")}
               >
-                Sign In
+                Sign in
               </button>
-              <button type="button" onClick={() => switchMode("signup")}>
-                Create Account
+              <button
+                type="button"
+                role="tab"
+                aria-selected="false"
+                onClick={() => switchMode("signup")}
+              >
+                Create account
               </button>
             </div>
-            <div className="auth-login-content">
-              <span className="auth-eyebrow">MEMBER GATEWAY</span>
-              <h2>Welcome Back</h2>
-              <p className="auth-intro">
-                Enter your mobile number or registered email to access orders
-                &amp; saved silhouettes.
-              </p>
-              {error && (
-                <div className="auth-message error" role="alert">
-                  {error}
-                </div>
-              )}
-              {notice && (
-                <div className="auth-message success" role="status">
-                  {notice}
-                </div>
-              )}
-              {authMode === "phone" ? (
-                <form
-                  onSubmit={
-                    otpSent
-                      ? verifyOtp
-                      : (e) => {
-                          e.preventDefault();
-                          sendOtp();
-                        }
-                  }
-                >
-                  <div className="auth-label-row">
-                    <label htmlFor="auth-phone">Mobile Number</label>
-                    <small>OTP login supported</small>
-                  </div>
+            <h2>Sign in</h2>
+            <p className="auth-intro">
+              Use your mobile number or email address.
+            </p>
+            {messages}
+            {authMode === "phone" ? (
+              <form
+                onSubmit={
+                  otpSent
+                    ? verifyOtp
+                    : (e) => {
+                        e.preventDefault();
+                        sendOtp();
+                      }
+                }
+              >
+                <div className="auth-field">
+                  <label htmlFor="auth-phone">Mobile number</label>
                   <div className="auth-input-wrap">
-                    <span className="auth-input-icon">▯</span>
                     <span className="auth-prefix">+91</span>
                     <input
                       id="auth-phone"
-                      name="phone"
                       inputMode="tel"
                       autoComplete="tel-national"
                       placeholder="98765 43210"
                       value={form.phone}
+                      name="phone"
                       onChange={updateField}
                       required
                     />
                   </div>
-                  {otpSent && (
-                    <div className="auth-field">
-                      <label htmlFor="auth-otp">Verification Code</label>
-                      <input
-                        id="auth-otp"
-                        className="auth-input"
-                        inputMode="numeric"
-                        autoComplete="one-time-code"
-                        maxLength={6}
-                        placeholder="Enter 6-digit code"
-                        value={otp}
-                        onChange={(e) => setOtp(e.target.value)}
-                        required
-                      />
-                    </div>
-                  )}
-                  <div className="auth-mode-switch">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setAuthMode("email");
-                        setOtpSent(false);
-                        setError("");
-                      }}
-                    >
-                      ♧ &nbsp; Sign in with password instead
-                    </button>
-                    <small>Standard SMS rates may apply</small>
+                </div>
+                {otpSent && (
+                  <div className="auth-field">
+                    <label htmlFor="auth-otp">Verification code</label>
+                    <input
+                      id="auth-otp"
+                      className="auth-input"
+                      inputMode="numeric"
+                      autoComplete="one-time-code"
+                      maxLength={6}
+                      placeholder="6-digit code"
+                      value={otp}
+                      onChange={(e) => setOtp(e.target.value)}
+                      required
+                    />
                   </div>
-                  <div
-                    id="auth-recaptcha"
-                    ref={captcha}
-                    className="auth-recaptcha"
-                  />
-                  <button
-                    className="auth-primary"
-                    type="submit"
-                    disabled={loading}
-                  >
-                    {loading
-                      ? "Please wait…"
-                      : otpSent
-                        ? "Verify & Sign In"
-                        : "Request 4-Digit Login OTP"}
-                    <span>→</span>
-                  </button>
-                </form>
-              ) : (
-                <form onSubmit={handlePasswordLogin}>
-                  <div className="auth-label-row">
-                    <label htmlFor="auth-email">Email Address</label>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setAuthMode("phone");
-                        setError("");
-                      }}
-                    >
-                      Use phone OTP
-                    </button>
-                  </div>
+                )}
+                <div ref={captcha} className="auth-recaptcha" />
+                <button className="auth-primary" type="submit" disabled={loading}>
+                  {loading
+                    ? "Please wait…"
+                    : otpSent
+                      ? "Verify and sign in"
+                      : "Send code"}
+                </button>
+                <button
+                  type="button"
+                  className="auth-link"
+                  onClick={() => {
+                    setAuthMode("email");
+                    setOtpSent(false);
+                    setError("");
+                  }}
+                >
+                  Use email and password instead
+                </button>
+              </form>
+            ) : (
+              <form onSubmit={handlePasswordLogin}>
+                <div className="auth-field">
+                  <label htmlFor="auth-email">Email</label>
                   <input
+                    id="auth-email"
                     className="auth-input"
                     type="email"
-                    id="auth-email"
                     name="email"
                     autoComplete="email"
-                    placeholder="name@domain.com"
+                    placeholder="name@example.com"
                     value={form.email}
                     onChange={updateField}
                     required
                   />
-                  <div className="auth-label-row auth-password-label">
+                </div>
+                <div className="auth-field">
+                  <div className="auth-label-row">
                     <label htmlFor="auth-password">Password</label>
-                    <button type="button" onClick={resetPassword}>
+                    <button type="button" className="auth-link" onClick={resetPassword}>
                       Forgot password?
                     </button>
                   </div>
                   <input
+                    id="auth-password"
                     className="auth-input"
                     type="password"
-                    id="auth-password"
                     name="password"
                     autoComplete="current-password"
-                    placeholder="Your password"
                     value={form.password}
                     onChange={updateField}
                     required
                   />
-                  <button
-                    className="auth-primary"
-                    type="submit"
-                    disabled={loading}
-                  >
-                    {loading ? "Signing in…" : "Sign In Securely"}
-                    <span>→</span>
-                  </button>
-                </form>
-              )}
-              <div className="auth-divider">
-                <span>OR FAST AUTHENTICATIONS</span>
-              </div>
-              {socials}
+                </div>
+                <button className="auth-primary" type="submit" disabled={loading}>
+                  {loading ? "Signing in…" : "Sign in"}
+                </button>
+                <button
+                  type="button"
+                  className="auth-link"
+                  onClick={() => {
+                    setAuthMode("phone");
+                    setError("");
+                  }}
+                >
+                  Use a mobile code instead
+                </button>
+              </form>
+            )}
+            <div className="auth-divider">
+              <span>or</span>
             </div>
-            <div className="auth-login-assurance">
-              <span>♙ &nbsp;256-Bit Encrypted Session</span>
-              <Link href="/termsConditions">Store Terms &amp; Privacy</Link>
-              <span>
-                Sonipat Tailoring Concierge: <b>+91 83079 49189</b>
-              </span>
-            </div>
+            {socials}
+            <p className="auth-assurance">
+              <Link href="/termsConditions">Terms</Link> and{" "}
+              <Link href="/privacyPolicy">privacy</Link>. Need help? Call{" "}
+              <a href="tel:+918307949189">+91 83079 49189</a>
+            </p>
           </section>
-          <div className="auth-login-benefits">
-            <article>
-              <i>▤</i>
-              <div>
-                <h3>Artisanal Fit Profiles</h3>
-                <p>
-                  Save individual shoulder, chest, and inseam measurements for
-                  tailored drape recommendations across jackets and shirts.
-                </p>
-              </div>
-            </article>
-            <article>
-              <i>♧</i>
-              <div>
-                <h3>Archival Priority</h3>
-                <p>
-                  Gain 24-hour advance entry to limited summer linen restocks,
-                  selvedge denim lots, and Haryana handloom releases.
-                </p>
-              </div>
-            </article>
-            <article>
-              <i>⟳</i>
-              <div>
-                <h3>Doorstep Fitting</h3>
-                <p>
-                  Order standard sizes with the option for our regional Sonipat
-                  tailoring team to alter hem and cuffs right at delivery.
-                </p>
-              </div>
-            </article>
-          </div>
         </div>
       ) : (
         <div className="auth-signup-layout">
           <header className="auth-signup-heading">
-            <div>
-              <span className="auth-eyebrow">
-                ● &nbsp; CLIENT CONCIERGE &amp; GUILD REGISTRY
-              </span>
-              <h1>Begin Your Atelier Journey</h1>
-            </div>
+            <h1>Create account</h1>
             <p>
-              Already possess an atelier key?{" "}
-              <button type="button" onClick={() => switchMode("login")}>
-                Sign in here
+              Already have an account?{" "}
+              <button type="button" className="auth-link" onClick={() => switchMode("login")}>
+                Sign in
               </button>
             </p>
           </header>
           <div className="auth-signup-grid">
-            <aside className="auth-signup-aside">
-              <div className="auth-signup-story">
+            <aside className="auth-aside">
+              <div className="auth-photo">
                 <Image
                   src="/stitch-assets/hd/desktop/story-atelier.jpg"
-                  alt="Kumar Fashion tailor at work"
+                  alt="A tailor at work in the Kumar Fashion workshop"
                   fill
-                  sizes="(max-width: 760px) 100vw, 40vw"
+                  sizes="(max-width: 860px) 100vw, 36vw"
                 />
-                <div className="auth-story-scrim" />
-                <span className="auth-provenance">
-                  ♧ &nbsp; SONIPAT ATELIER • ROOM 04
-                </span>
-                <div>
-                  <span className="auth-eyebrow">
-                    AUTHENTIC TAILORING HOUSE
-                  </span>
-                  <h2>
-                    “Clothes sculpted to the person, not measured to an
-                    algorithm.”
-                  </h2>
-                </div>
               </div>
-              <div className="auth-privileges">
-                <div className="auth-credit">
-                  <span className="auth-credit-icon">✧</span>
+              <ul className="auth-facts">
+                <li>
+                  <i className="bi bi-truck" aria-hidden="true" />
                   <span>
-                    <b>WELCOME PATRON PRIVILEGE</b>
-                    <small>₹250 First Order Atelier Credit</small>
+                    <b>Shipping across India</b>
+                    <small>Free above ₹999</small>
                   </span>
-                  <strong>ATELIER250</strong>
-                </div>
-                <div className="auth-perk">
-                  <i>▣</i>
+                </li>
+                <li>
+                  <i className="bi bi-arrow-repeat" aria-hidden="true" />
                   <span>
-                    <b>Bespoke Fit Archiving</b>
-                    <small>
-                      Your silhouette measurements and drape preferences
-                      recorded by our master cutting masters.
-                    </small>
+                    <b>7-day returns</b>
+                    <small>Doorstep pickup</small>
                   </span>
-                </div>
-                <div className="auth-perk">
-                  <i>◉</i>
+                </li>
+                <li>
+                  <i className="bi bi-telephone" aria-hidden="true" />
                   <span>
-                    <b>Limited Batch First Access</b>
-                    <small>
-                      24-hour private season windows prior to public seasonal
-                      jacket and selvage denim drops.
-                    </small>
+                    <b>Support</b>
+                    <small>+91 83079 49189, 10am to 8pm</small>
                   </span>
-                </div>
-                <div className="auth-perk">
-                  <i>▱</i>
-                  <span>
-                    <b>7-Day Doorstep Trial</b>
-                    <small>
-                      Complimentary Pan-India exchanges and alterations arranged
-                      directly with our Sonipat workshop.
-                    </small>
-                  </span>
-                </div>
-                <div className="auth-heritage-note">
-                  <span>♙ &nbsp; KUMAR FASHION STANDARD</span>
-                  <small>
-                    Over 1,200 curated silhouettes delivered across Haryana,
-                    Delhi NCR, and nationwide.
-                  </small>
-                </div>
-              </div>
+                </li>
+              </ul>
             </aside>
-            <section className="auth-signup-card">
-              <div className="auth-signup-card-head">
-                <span className="auth-eyebrow">
-                  STEP 01 / REGISTRATION FORM
-                </span>
-                <h2>Create Patron Account</h2>
-                <p>
-                  Enter your details below to establish your tailoring account
-                  and unlock member perks.
-                </p>
-                {error && (
-                  <div className="auth-message error" role="alert">
-                    {error}
-                  </div>
-                )}
-                {notice && (
-                  <div className="auth-message success" role="status">
-                    {notice}
-                  </div>
-                )}
-                {socials}
-                <div className="auth-divider">
-                  <span>OR MANUAL ENTRY</span>
-                </div>
+            <section className="auth-panel auth-signup-card">
+              {messages}
+              {socials}
+              <div className="auth-divider">
+                <span>or use your email</span>
               </div>
-              <form
-                className="auth-signup-form"
-                onSubmit={handleSignup}
-                noValidate
-              >
-                <section className="auth-form-section">
-                  <header>
-                    <h3>1. PERSONAL IDENTITY</h3>
-                    <small>Required Credentials</small>
-                  </header>
+              <form className="auth-signup-form" onSubmit={handleSignup} noValidate>
+                <fieldset className="auth-form-section">
+                  <legend>Your details</legend>
                   <label className="auth-photo-field">
                     <input
                       type="file"
@@ -755,255 +616,84 @@ export default function StoreAuthPage({ mode: initialMode }) {
                       {photoUrl ? (
                         <img src={photoUrl} alt="Profile photo preview" />
                       ) : (
-                        "♙"
+                        <i className="bi bi-person" aria-hidden="true" />
                       )}
                     </span>
                     <span>
-                      <b>{photo ? photo.name : "Choose Profile Photo"}</b>
-                      <small>PNG, JPG or WEBP (Max 4MB)</small>
-                      <small>
-                        Add your portrait to personalize packaging and fitting
-                        notes.
-                      </small>
+                      <b>{photo ? photo.name : "Add a profile photo"}</b>
+                      <small>Optional. PNG, JPG or WEBP, up to 4 MB</small>
                     </span>
-                    <strong>ATELIER250</strong>
                   </label>
                   <div className="auth-fields-grid">
                     <div className="auth-field">
-                      <label htmlFor="signup-username">
-                        {label("Username", true)}
-                      </label>
-                      <div className="auth-input-wrap">
-                        <span className="auth-input-icon">＠</span>
-                        <input
-                          id="signup-username"
-                          name="username"
-                          autoComplete="username"
-                          placeholder="vipul_kumar"
-                          value={form.username}
-                          onChange={updateField}
-                        />
-                      </div>
-                      {fieldError("username")}
-                    </div>
-                    <div className="auth-field">
-                      <label htmlFor="signup-name">
-                        {label("Full Name", true)}
-                      </label>
-                      <div className="auth-input-wrap">
-                        <span className="auth-input-icon">♙</span>
-                        <input
-                          id="signup-name"
-                          name="name"
-                          autoComplete="name"
-                          placeholder="Enter Your Full Name"
-                          value={form.name}
-                          onChange={updateField}
-                        />
-                      </div>
+                      <label htmlFor="signup-name">{label("Full name", true)}</label>
+                      <input id="signup-name" className="auth-input" name="name" autoComplete="name" value={form.name} onChange={updateField} />
                       {fieldError("name")}
                     </div>
                     <div className="auth-field">
-                      <label htmlFor="signup-email">
-                        {label("Email Address", true)}
-                      </label>
-                      <div className="auth-input-wrap">
-                        <span className="auth-input-icon">✉</span>
-                        <input
-                          id="signup-email"
-                          type="email"
-                          name="email"
-                          autoComplete="email"
-                          placeholder="Enter Your Email Address"
-                          value={form.email}
-                          onChange={updateField}
-                        />
-                      </div>
+                      <label htmlFor="signup-username">{label("Username", true)}</label>
+                      <input id="signup-username" className="auth-input" name="username" autoComplete="username" placeholder="Letters and numbers" value={form.username} onChange={updateField} />
+                      {fieldError("username")}
+                    </div>
+                    <div className="auth-field">
+                      <label htmlFor="signup-email">{label("Email", true)}</label>
+                      <input id="signup-email" className="auth-input" type="email" name="email" autoComplete="email" placeholder="name@example.com" value={form.email} onChange={updateField} />
                       {fieldError("email")}
                     </div>
                     <div className="auth-field">
-                      <label htmlFor="signup-phone">
-                        {label("Phone Number", true)}
-                      </label>
+                      <label htmlFor="signup-phone">{label("Mobile number", true)}</label>
                       <div className="auth-input-wrap">
                         <span className="auth-prefix">+91</span>
-                        <input
-                          id="signup-phone"
-                          inputMode="tel"
-                          name="phone"
-                          autoComplete="tel-national"
-                          placeholder="Enter Your Phone Number"
-                          value={form.phone}
-                          onChange={updateField}
-                        />
+                        <input id="signup-phone" inputMode="tel" name="phone" autoComplete="tel-national" placeholder="98765 43210" value={form.phone} onChange={updateField} />
                       </div>
                       {fieldError("phone")}
                     </div>
                   </div>
-                  <small className="auth-field-hint">
-                    Used for bespoke order lookups and boutique VIP tracking.
-                  </small>
-                </section>
-                <section className="auth-form-section">
-                  <header>
-                    <h3>2. FITTING &amp; SHIPPING RESIDENCE</h3>
-                    <small>Pan-India Courier Dispatch</small>
-                  </header>
+                </fieldset>
+                <fieldset className="auth-form-section">
+                  <legend>Delivery address</legend>
                   <div className="auth-field">
-                    <label htmlFor="signup-address">
-                      {label("Delivery Address / House", true)}
-                    </label>
-                    <div className="auth-input-wrap">
-                      <span className="auth-input-icon">⌖</span>
-                      <input
-                        id="signup-address"
-                        name="address"
-                        autoComplete="street-address"
-                        placeholder="Enter Your Delivery Address / House"
-                        value={form.address}
-                        onChange={updateField}
-                      />
-                    </div>
+                    <label htmlFor="signup-address">{label("House, street, locality and city", true)}</label>
+                    <input id="signup-address" className="auth-input" name="address" autoComplete="street-address" value={form.address} onChange={updateField} />
                     {fieldError("address")}
                   </div>
-                  <div className="auth-pincode-row">
-                    <div className="auth-field">
-                      <label htmlFor="signup-pincode">
-                        {label("Pincode", true)}
-                      </label>
-                      <div className="auth-input-wrap">
-                        <span className="auth-input-icon">▣</span>
-                        <input
-                          id="signup-pincode"
-                          name="pincode"
-                          inputMode="numeric"
-                          autoComplete="postal-code"
-                          maxLength={6}
-                          placeholder="Enter Your Pincode"
-                          value={form.pincode}
-                          onChange={updateField}
-                        />
-                      </div>
-                      {fieldError("pincode")}
-                    </div>
-                    <small>
-                      ▣ &nbsp;Region: Sonipat / Delhi-NCR Hub
-                      <br />
-                      <b>24–48 Hr Local Workshop Dispatch</b>
-                    </small>
+                  <div className="auth-field auth-pincode">
+                    <label htmlFor="signup-pincode">{label("Pincode", true)}</label>
+                    <input id="signup-pincode" className="auth-input" name="pincode" inputMode="numeric" autoComplete="postal-code" maxLength={6} placeholder="131029" value={form.pincode} onChange={updateField} />
+                    {fieldError("pincode")}
                   </div>
-                  <small className="auth-field-hint auth-green-hint">
-                    ♧ &nbsp; Complimentary premium courier &amp; bespoke trials
-                    across Sonipat &amp; Pan-India
-                  </small>
-                </section>
-                <section className="auth-form-section">
-                  <header>
-                    <h3>3. ACCESS &amp; PROTECTION</h3>
-                    <small>Encrypted Credentials</small>
-                  </header>
+                </fieldset>
+                <fieldset className="auth-form-section">
+                  <legend>Password</legend>
                   <div className="auth-fields-grid">
                     <div className="auth-field">
-                      <label htmlFor="signup-password">
-                        {label("Password", true)}
-                      </label>
-                      <input
-                        className="auth-input"
-                        id="signup-password"
-                        type="password"
-                        name="password"
-                        autoComplete="new-password"
-                        minLength={8}
-                        placeholder="Minimum 8 characters"
-                        value={form.password}
-                        onChange={updateField}
-                      />
-                      <div className="auth-password-strength">
-                        <span
-                          style={{
-                            width: `${Math.min(form.password.length * 12, 100)}%`,
-                          }}
-                        />
-                      </div>
-                      <small>
-                        Strength: {form.password.length >= 8 ? "Good" : "Build"}
-                      </small>
+                      <label htmlFor="signup-password">{label("Password", true)}</label>
+                      <input id="signup-password" className="auth-input" type="password" name="password" autoComplete="new-password" minLength={8} value={form.password} onChange={updateField} />
+                      <small className="auth-hint">At least 8 characters</small>
                       {fieldError("password")}
                     </div>
                     <div className="auth-field">
-                      <label htmlFor="signup-confirm">
-                        {label("Confirm Password", true)}
-                      </label>
-                      <input
-                        className="auth-input"
-                        id="signup-confirm"
-                        type="password"
-                        name="confirmPassword"
-                        autoComplete="new-password"
-                        placeholder="Re-enter your password"
-                        value={form.confirmPassword}
-                        onChange={updateField}
-                      />
+                      <label htmlFor="signup-confirm">{label("Confirm password", true)}</label>
+                      <input id="signup-confirm" className="auth-input" type="password" name="confirmPassword" autoComplete="new-password" value={form.confirmPassword} onChange={updateField} />
                       {fieldError("confirmPassword")}
                     </div>
                   </div>
-                </section>
+                </fieldset>
                 <label className="auth-consent">
                   <input type="checkbox" required />
                   <span>
-                    I accept the{" "}
-                    <Link href="/termsConditions">Terms &amp; Conditions</Link>{" "}
-                    and <Link href="/privacyPolicy">Privacy Policy</Link>, and
-                    agree to receive tailored styling communications.
+                    I accept the <Link href="/termsConditions">terms and conditions</Link> and{" "}
+                    <Link href="/privacyPolicy">privacy policy</Link>, and agree to receive updates from Kumar Fashion.
                   </span>
                 </label>
-                <button
-                  className="auth-primary"
-                  type="submit"
-                  disabled={loading}
-                >
-                  {loading
-                    ? "Creating your account…"
-                    : "Create Atelier Account & Claim ₹250 Credit"}
-                  <span>→</span>
+                <button className="auth-primary" type="submit" disabled={loading}>
+                  {loading ? "Creating your account…" : "Create account"}
                 </button>
-                <p className="auth-signin-prompt">
-                  Already possess an account?{" "}
-                  <button type="button" onClick={() => switchMode("login")}>
-                    Sign in directly
-                  </button>
-                </p>
               </form>
             </section>
           </div>
-          <footer className="auth-signup-footer">
-            <span>
-              ♙ &nbsp; ENCRYPTED VAULT{" "}
-              <small>PCI-DSS &amp; SSL certified account safeguards</small>
-            </span>
-            <span>
-              ▤ &nbsp; ATELIER DIRECT{" "}
-              <small>Handcrafted and dispatched from Gyaspur</small>
-            </span>
-            <span>
-              ⇄ &nbsp; DOORSTEP FITTING{" "}
-              <small>Easy size adjustment within 7 calendar days</small>
-            </span>
-            <span>
-              ▣ &nbsp; CONCIERGE CARE{" "}
-              <small>+91 83079 49189 (10 AM – 8 PM IST)</small>
-            </span>
-          </footer>
         </div>
       )}
-      <div className="auth-mobile-help">
-        <span>Sonipat Concierge &amp; Fittings</span>
-        <small>Gyaspur, Sonipat, Haryana</small>
-        <div>
-          <a href="tel:+918307949189">☎ +91 83079 49189</a>
-          <a href="https://wa.me/918307949189">WhatsApp Care</a>
-        </div>
-      </div>
     </main>
   );
 }

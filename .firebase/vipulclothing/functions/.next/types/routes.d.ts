@@ -4,7 +4,7 @@
 type AppRoutes = never
 type AppRouteHandlerRoutes = "/api/product/[id]"
 type PageRoutes = never
-type LayoutRoutes = "/" | "/adminPanel" | "/adminPanel/allProducts" | "/adminPanel/categories" | "/adminPanel/links" | "/adminPanel/manageNewArrivals" | "/adminPanel/orders" | "/adminPanel/productsWeOffer" | "/adminPanel/queries" | "/adminPanel/upload" | "/adminPanel/users" | "/allDeals" | "/checkout"
+type LayoutRoutes = "/" | "/adminPanel" | "/adminPanel/allProducts" | "/adminPanel/categories" | "/adminPanel/links" | "/adminPanel/manageNewArrivals" | "/adminPanel/orders" | "/adminPanel/productsWeOffer" | "/adminPanel/queries" | "/adminPanel/upload" | "/adminPanel/users" | "/allDeals" | "/checkout" | "/search"
 type RedirectRoutes = never
 type RewriteRoutes = never
 type Routes = AppRoutes | PageRoutes | LayoutRoutes | RedirectRoutes | RewriteRoutes | AppRouteHandlerRoutes
@@ -25,6 +25,7 @@ interface ParamMap {
   "/allDeals": {}
   "/api/product/[id]": { "id": string; }
   "/checkout": {}
+  "/search": {}
 }
 
 
@@ -44,6 +45,7 @@ interface LayoutSlotMap {
   "/adminPanel/users": never
   "/allDeals": never
   "/checkout": never
+  "/search": never
 }
 
 

@@ -5,119 +5,50 @@ import { getAuth, onAuthStateChanged } from "firebase/auth";
 import { doc, getDoc } from "firebase/firestore";
 import { app, db } from "@/firebaseConfig";
 import { getFunctions, httpsCallable } from "firebase/functions";
-import PeopleOutlineOutlinedIcon from "@mui/icons-material/PeopleOutlineOutlined";
-import ShoppingBagOutlinedIcon from "@mui/icons-material/ShoppingBagOutlined";
-import CategoryOutlinedIcon from "@mui/icons-material/CategoryOutlined";
 
-const AdminStats = ({ king }) => {
-  console.log(king);
+const cards = [
+  { key: "customers", label: "Customers", caption: "Registered customers", icon: "kpi-customers" },
+  { key: "orders", label: "Orders", caption: "Total orders", icon: "kpi-orders" },
+  { key: "products", label: "Products", caption: "Products in catalog", icon: "kpi-products" },
+];
 
-  const [userCount, setUserCount] = useState(0);
-  const [orderCount, setOrderCount] = useState(0);
-  const [productCount, setProductCount] = useState(0);
-  const [isAdmin, setIsAdmin] = useState(null);
-  const [loadingUsers, setLoadingUsers] = useState(true);
-  const [loadingProducts, setLoadingProducts] = useState(true);
-  const [loadingOrders, setLoadingOrders] = useState(true);
-
-  const fetchCounts = async () => {
-    try {
-      const functions = getFunctions(app);
-      const getDashboardStats = httpsCallable(functions, "getDashboardStats");
-
-      const dashboardStats = await getDashboardStats();
-
-      setUserCount(dashboardStats.data.totalCustomers);
-      setOrderCount(dashboardStats.data.totalOrders);
-      setProductCount(dashboardStats.data.totalProducts);
-    } catch (error) {
-      console.error("Error fetching counts:", error.message);
-    } finally {
-      setLoadingUsers(false);
-      setLoadingOrders(false);
-      setLoadingProducts(false);
-    }
-  };
+const AdminStats = () => {
+  const [counts, setCounts] = useState(null);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const auth = getAuth();
-    onAuthStateChanged(auth, async (user) => {
+    return onAuthStateChanged(auth, async (user) => {
       if (!user) return;
-      const docRef = doc(db, "users", user.uid);
-      const docSnap = await getDoc(docRef);
-      if (docSnap.exists() && docSnap.data().isAdmin) {
-        setIsAdmin(true);
-        fetchCounts();
+      try {
+        const snap = await getDoc(doc(db, "users", user.uid));
+        if (!(snap.exists() && snap.data().isAdmin)) return;
+        const getDashboardStats = httpsCallable(getFunctions(app), "getDashboardStats");
+        const { data } = await getDashboardStats();
+        setCounts({ customers: data.totalCustomers, orders: data.totalOrders, products: data.totalProducts });
+      } catch (error) {
+        console.error("Error fetching counts:", error.message);
+      } finally {
+        setLoading(false);
       }
     });
   }, []);
 
   return (
-    <div className="container py-4">
-      <h2 className="text-center mb-4">Admin Dashboard</h2>
-
-      <div className="row g-4">
-        {/* Users */}
-        <div className="col-md-4">
-          <div
-            className="card shadow-sm border-0"
-            style={{ backgroundColor: "#28B779" }}
-          >
-            <div className="card-body">
-              <PeopleOutlineOutlinedIcon />
-              <h5 className="card-title mt-5 text-secondary">Customers</h5>
-              {loadingUsers ? (
-                <div className="spinner-border text-primary" role="status">
-                  <span className="visually-hidden">Loading...</span>
-                </div>
-              ) : (
-                <p className="display-6 fs-1 fw-bold">{userCount}</p>
-              )}
+    <section className="adm-kpis" aria-label="Store totals">
+      {cards.map(({ key, label, caption, icon }) => (
+        <article className="adm-card adm-kpi" key={key}>
+          <div className="adm-kpi-icon"><span className="adm-icon" style={{ "--icon": `url(/admin/${icon}.svg)`, width: 20, height: 20, color: "#45483f" }} aria-hidden="true" /></div>
+          <div>
+            <div className="adm-label adm-kpi-label">{label}</div>
+            <div className="adm-kpi-figure">
+              {loading ? <span className="adm-skeleton" /> : <strong>{counts ? counts[key] : "–"}</strong>}
+              <span>{caption}</span>
             </div>
           </div>
-        </div>
-
-        {/* Orders */}
-        <div className="col-md-4">
-          <div
-            className="card shadow-sm border-0"
-            style={{ backgroundColor: "#3199FF" }}
-          >
-            <div className="card-body">
-              <ShoppingBagOutlinedIcon />
-              <h5 className="card-title mt-5 text-secondary">Orders</h5>
-              {loadingOrders ? (
-                <div className="spinner-border text-primary" role="status">
-                  <span className="visually-hidden">Loading...</span>
-                </div>
-              ) : (
-                <p className="display-6 fs-1 fw-bold">{orderCount}</p>
-              )}
-            </div>
-          </div>
-        </div>
-
-        {/* Products */}
-        <div className="col-md-4">
-          <div
-            className="card shadow-sm border-0"
-            style={{ backgroundColor: "#E45253" }}
-          >
-            <div className="card-body">
-              <CategoryOutlinedIcon />
-              <h5 className="card-title mt-5 text-secondary">Products</h5>
-              {loadingProducts ? (
-                <div className="spinner-border text-primary" role="status">
-                  <span className="visually-hidden">Loading...</span>
-                </div>
-              ) : (
-                <p className="display-6 fs-1 fw-bold">{productCount}</p>
-              )}
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
+        </article>
+      ))}
+    </section>
   );
 };
 

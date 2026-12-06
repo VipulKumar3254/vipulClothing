@@ -1,89 +1,99 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { db } from "@/firebaseConfig"; // Adjust import based on your folder structure
+import { db } from "@/firebaseConfig";
 import { doc, getDoc, setDoc, updateDoc } from "firebase/firestore";
+import toast from "react-hot-toast";
+import "@/styles/admin.css";
 
 export default function Categories() {
-  const [categories, setCategories] = useState([]);
+  const [categories, setCategories] = useState(null);
   const [newCategory, setNewCategory] = useState("");
+  const [saving, setSaving] = useState(false);
   const categoriesDocRef = doc(db, "admin", "categories");
 
   useEffect(() => {
-    fetchCategories();
-  }, []);
-
-  const fetchCategories = async () => {
-    try {
-      const docSnap = await getDoc(categoriesDocRef);
-      if (docSnap.exists()) {
-        setCategories(docSnap.data().list || []);
-      } else {
-        console.log("No categories found, creating new document...");
-        await setDoc(categoriesDocRef, { list: [] });
+    const fetchCategories = async () => {
+      try {
+        const docSnap = await getDoc(categoriesDocRef);
+        if (docSnap.exists()) {
+          setCategories(docSnap.data().list || []);
+        } else {
+          await setDoc(categoriesDocRef, { list: [] });
+          setCategories([]);
+        }
+      } catch (error) {
+        console.error("Error fetching categories:", error);
         setCategories([]);
       }
-    } catch (error) {
-      console.error("Error fetching categories:", error);
-    }
-  };
+    };
+    fetchCategories();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
-  const addCategory = async () => {
-    if (!newCategory.trim()) return;
+  const addCategory = async (event) => {
+    event.preventDefault();
+    const name = newCategory.trim();
+    if (!name || saving) return;
+    if (categories.some((c) => c.toLowerCase() === name.toLowerCase())) {
+      toast.error(`“${name}” already exists`);
+      return;
+    }
+    setSaving(true);
     try {
-      const updatedCategories = [...categories, newCategory.trim()];
-      await updateDoc(categoriesDocRef, { list: updatedCategories });
+      const updated = [...categories, name];
+      await updateDoc(categoriesDocRef, { list: updated });
+      setCategories(updated);
       setNewCategory("");
-      setCategories(updatedCategories);
+      toast.success("Category added");
     } catch (error) {
       console.error("Error adding category:", error);
+      toast.error("Could not add the category");
     }
+    setSaving(false);
   };
 
   const deleteCategory = async (categoryToDelete) => {
-    if (!confirm(`Are you sure you want to delete "${categoryToDelete}"?`)) return;
+    if (!window.confirm(`Are you sure you want to delete "${categoryToDelete}"?`)) return;
     try {
-      const updatedCategories = categories.filter((category) => category !== categoryToDelete);
-      await updateDoc(categoriesDocRef, { list: updatedCategories });
-      setCategories(updatedCategories);
+      const updated = categories.filter((category) => category !== categoryToDelete);
+      await updateDoc(categoriesDocRef, { list: updated });
+      setCategories(updated);
+      toast.success("Category deleted");
     } catch (error) {
       console.error("Error deleting category:", error);
+      toast.error("Could not delete the category");
     }
   };
 
+  const count = categories?.length || 0;
+
   return (
-    <div className="container mt-5">
-      <h2 className="text-center">Categories</h2>
+    <div className="adm-center">
+      <header className="adm-center-head">
+        <h1>Categories</h1>
+        {categories && <p className="adm-label">{count} {count === 1 ? "category" : "categories"}</p>}
+      </header>
 
-      <div className="my-3 d-flex">
-        <input
-          type="text"
-          className="form-control me-2"
-          placeholder="Enter new category"
-          value={newCategory}
-          onChange={(e) => setNewCategory(e.target.value)}
-        />
-        <button className="btn btn-primary" onClick={addCategory}>
-          Add Category
-        </button>
-      </div>
+      <form className="adm-add-bar" onSubmit={addCategory}>
+        <input type="text" aria-label="New category" placeholder="Enter new category" value={newCategory} onChange={(e) => setNewCategory(e.target.value)} />
+        <button type="submit" className="adm-btn adm-btn-solid is-tall" disabled={saving}>Add Category</button>
+      </form>
 
-      <ul className="list-group mb-2">
-        {categories.map((category, index) => (
-          <li
-            key={index}
-            className="list-group-item d-flex justify-content-between align-items-center"
-          >
-            {category}
-            <button
-              className="btn btn-danger btn-sm"
-              onClick={() => deleteCategory(category)}
-            >
-              Delete
-            </button>
-          </li>
-        ))}
-      </ul>
+      {categories === null ? (
+        <p className="adm-loading">Loading categories</p>
+      ) : categories.length === 0 ? (
+        <p className="adm-loading">No categories yet.</p>
+      ) : (
+        <ul className="adm-rows">
+          {categories.map((category) => (
+            <li className="adm-row" key={category}>
+              <span>{category}</span>
+              <button type="button" className="adm-btn adm-btn-danger" onClick={() => deleteCategory(category)}>Delete</button>
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }

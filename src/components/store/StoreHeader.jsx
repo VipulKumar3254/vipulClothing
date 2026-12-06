@@ -21,12 +21,14 @@ export default function StoreHeader() {
   const [search, setSearch] = useState("");
   const pathname = usePathname();
   const isProductPage = pathname?.startsWith("/product/");
+  const isAdminRoute = pathname?.startsWith("/adminPanel");
   function submitSearch(event) {
     event.preventDefault();
     const term = search.trim();
     if (term) window.location.href = `/search?search=${encodeURIComponent(term)}`;
   }
 
+  if (isAdminRoute) return null;
   return <header className="store-header">
     <div className="store-promo">Complimentary shipping on orders above ₹999 <span>·</span> Summer ’25 collection is here</div>
     <div className="store-header-main">

@@ -1,153 +1,104 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { db } from "@/firebaseConfig"; // Adjust path for Next.js alias
-import {
-  collection,
-  doc,
-  getDocs,
-  deleteDoc,
-  updateDoc,
-} from "firebase/firestore";
-import Card from "react-bootstrap/Card";
-import Button from "react-bootstrap/Button";
-import Form from "react-bootstrap/Form";
 import Link from "next/link";
+import { db } from "@/firebaseConfig";
+import { collection, doc, getDocs, deleteDoc, updateDoc } from "firebase/firestore";
+import toast from "react-hot-toast";
+import "@/styles/admin.css";
 
 export default function Links() {
-  const [links, setLinks] = useState([]);
+  const [links, setLinks] = useState(null);
   const [editingId, setEditingId] = useState(null);
   const [editedData, setEditedData] = useState({ name: "", path: "" });
 
-  const fetchLinks = async () => {
-    try {
-      const linksRef = collection(db, "admin", "links", "links");
-      const snapshot = await getDocs(linksRef);
-      const data = snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
-      setLinks(data);
-      console.log(data);
-    } catch (error) {
-      console.error("Error fetching links:", error);
-    }
-  };
+  useEffect(() => {
+    getDocs(collection(db, "admin", "links", "links"))
+      .then((snapshot) => setLinks(snapshot.docs.map((d) => ({ id: d.id, ...d.data() }))))
+      .catch((error) => { console.error("Error fetching links:", error); setLinks([]); });
+  }, []);
 
-  const handleDelete = async (id) => {
+  const handleDelete = async (link) => {
+    if (!window.confirm(`Delete the "${link.name}" link?`)) return;
     try {
-      const docRef = doc(db, "admin", "links", "links", id);
-      await deleteDoc(docRef);
-      setLinks((prev) => prev.filter((link) => link.id !== id));
+      await deleteDoc(doc(db, "admin", "links", "links", link.id));
+      setLinks((prev) => prev.filter((item) => item.id !== link.id));
+      toast.success("Link deleted");
     } catch (error) {
       console.error("Error deleting link:", error);
+      toast.error("Could not delete the link");
     }
   };
 
   const handleEdit = (link) => {
     setEditingId(link.id);
-    setEditedData({ name: link.name, path: link.path });
+    setEditedData({ name: link.name || "", path: link.path || "" });
   };
 
-  const handleUpdate = async () => {
+  const handleUpdate = async (event) => {
+    event.preventDefault();
     try {
-      console.log("Editing ID:", editingId);
-      console.log("Editing data:", editedData);
-      const docRef = doc(db, "admin", "links", "links", editingId);
-      await updateDoc(docRef, editedData);
-      setLinks((prev) =>
-        prev.map((link) =>
-          link.id === editingId ? { ...link, ...editedData } : link
-        )
-      );
+      await updateDoc(doc(db, "admin", "links", "links", editingId), editedData);
+      setLinks((prev) => prev.map((link) => (link.id === editingId ? { ...link, ...editedData } : link)));
       setEditingId(null);
+      toast.success("Link updated");
     } catch (error) {
       console.error("Error updating link:", error);
+      toast.error("Could not update the link");
     }
   };
 
-  useEffect(() => {
-    fetchLinks();
-  }, []);
+  const count = links?.length || 0;
 
   return (
-    <div className="container mt-4">
-      <div className="d-flex justify-content-end me-3">
-        <Link href="/adminPanel/links/addLink" className="btn btn-primary mb-3">
-          Add Navbar Link
+    <>
+      <header className="adm-page-head is-split">
+        <div>
+          <h1>Manage Navbar Links</h1>
+          {links && <p className="adm-label">{count} {count === 1 ? "link" : "links"}</p>}
+        </div>
+        <Link href="/adminPanel/links/addLink" className="adm-cta is-large">
+          <img src="/admin/add-link.svg" alt="" width="18" height="18" />
+          <span>ADD NAVBAR LINK</span>
         </Link>
-      </div>
-      <h2 className="text-center">Manage Navbar Links</h2>
-      <div className="row">
-        {links.map((link) => (
-          <div key={link.id} className="col-md-4 mb-3">
-            <Card>
-              <Card.Body>
-                {editingId === link.id ? (
-                  <>
-                    <Form.Control
-                      className="mb-2"
-                      type="text"
-                      value={editedData.name}
-                      onChange={(e) =>
-                        setEditedData({ ...editedData, name: e.target.value })
-                      }
-                    />
-                    <Form.Control
-                      className="mb-2"
-                      type="text"
-                      value={editedData.path}
-                      onChange={(e) =>
-                        setEditedData({ ...editedData, path: e.target.value })
-                      }
-                    />
-                    <Button
-                      variant="success"
-                      size="sm"
-                      onClick={handleUpdate}
-                      className="me-2"
-                    >
-                      Save
-                    </Button>
-                    <Button
-                      variant="secondary"
-                      size="sm"
-                      onClick={() => setEditingId(null)}
-                    >
-                      Cancel
-                    </Button>
-                  </>
-                ) : (
-                  <>
-                    <Card.Title>{link.name}</Card.Title>
-                    <Card.Text>
-                      <a
-                        href={link.path}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >
-                        {link.path}
-                      </a>
-                    </Card.Text>
-                    <Button
-                      variant="primary"
-                      size="sm"
-                      className="me-2"
-                      onClick={() => handleEdit(link)}
-                    >
-                      Edit
-                    </Button>
-                    <Button
-                      variant="danger"
-                      size="sm"
-                      onClick={() => handleDelete(link.id)}
-                    >
-                      Delete
-                    </Button>
-                  </>
-                )}
-              </Card.Body>
-            </Card>
-          </div>
-        ))}
-      </div>
-    </div>
+      </header>
+
+      {links === null ? (
+        <p className="adm-loading">Loading links</p>
+      ) : links.length === 0 ? (
+        <p className="adm-loading">No navbar links yet.</p>
+      ) : (
+        <div className="adm-linkgrid">
+          {links.map((link) => (
+            <article className="adm-card adm-linkcard" key={link.id}>
+              {editingId === link.id ? (
+                <form className="adm-link-edit" onSubmit={handleUpdate}>
+                  <label>Name<input className="adm-input" type="text" value={editedData.name} onChange={(e) => setEditedData({ ...editedData, name: e.target.value })} required /></label>
+                  <label>Path<input className="adm-input" type="text" value={editedData.path} onChange={(e) => setEditedData({ ...editedData, path: e.target.value })} required /></label>
+                  <div className="adm-link-actions">
+                    <button type="submit" className="adm-btn adm-btn-solid is-small">Save</button>
+                    <button type="button" className="adm-btn adm-btn-plain is-small" onClick={() => setEditingId(null)}>Cancel</button>
+                  </div>
+                </form>
+              ) : (
+                <>
+                  <div>
+                    <div className="adm-linkcard-top">
+                      <h2>{link.name}</h2>
+                      <a href={link.path} target="_blank" rel="noopener noreferrer" aria-label={`Open ${link.name}`}><img src="/admin/link-arrow.svg" alt="" width="12" height="12" /></a>
+                    </div>
+                    <p className="adm-link-path">{link.path}</p>
+                  </div>
+                  <div className="adm-link-actions is-footer">
+                    <button type="button" className="adm-btn adm-btn-plain is-small" onClick={() => handleEdit(link)}><img src="/admin/edit.svg" alt="" width="16" height="16" />Edit</button>
+                    <button type="button" className="adm-btn adm-btn-plain is-small is-danger" onClick={() => handleDelete(link)}><img src="/admin/delete.svg" alt="" width="16" height="16" />Delete</button>
+                  </div>
+                </>
+              )}
+            </article>
+          ))}
+        </div>
+      )}
+    </>
   );
 }

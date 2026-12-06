@@ -1,5 +1,4 @@
-import "@/app/globals.css";
-import { UserProvider } from "@/components/context/context";
+import AdminShell from "@/components/admin/AdminShell";
 
 export const metadata = {
   title: "Admin Panel - Kumar Fashion Store",
@@ -7,14 +6,5 @@ export const metadata = {
 };
 
 export default function AdminPanelLayout({ children }) {
-  return (
-    <html lang="en">
-      <body>
-        <UserProvider>
-          {/* ✅ No Navbar / No Footer for Admin */}
-          {children}
-        </UserProvider>
-      </body>
-    </html>
-  );
+  return <AdminShell>{children}</AdminShell>;
 }
