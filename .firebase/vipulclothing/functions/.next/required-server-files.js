@@ -142,7 +142,7 @@ self.__SERVER_FILES_MANIFEST={
       "isExperimentalCompile": false
     }
   },
-  "appDir": "E:\\kumarfashion",
+  "appDir": "E:\\vipulClothing",
   "relativeAppDir": "",
   "files": [
     ".next\\routes-manifest.json",

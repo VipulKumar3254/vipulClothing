@@ -22,6 +22,14 @@
   },
   "dynamicRoutes": [
     {
+      "page": "/adminPanel/updateProduct/[id]",
+      "regex": "^/adminPanel/updateProduct/([^/]+?)(?:/)?$",
+      "routeKeys": {
+        "nxtPid": "nxtPid"
+      },
+      "namedRegex": "^/adminPanel/updateProduct/(?<nxtPid>[^/]+?)(?:/)?$"
+    },
+    {
       "page": "/api/product/[id]",
       "regex": "^/api/product/([^/]+?)(?:/)?$",
       "routeKeys": {
@@ -36,14 +44,6 @@
         "nxtPid": "nxtPid"
       },
       "namedRegex": "^/product/(?<nxtPid>[^/]+?)(?:/)?$"
-    },
-    {
-      "page": "/[productCategory]",
-      "regex": "^/([^/]+?)(?:/)?$",
-      "routeKeys": {
-        "nxtPproductCategory": "nxtPproductCategory"
-      },
-      "namedRegex": "^/(?<nxtPproductCategory>[^/]+?)(?:/)?$"
     }
   ],
   "staticRoutes": [
@@ -198,6 +198,24 @@
       "namedRegex": "^/icon1\\.png(?:/)?$"
     },
     {
+      "page": "/jackets",
+      "regex": "^/jackets(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/jackets(?:/)?$"
+    },
+    {
+      "page": "/jeans-for-men",
+      "regex": "^/jeans\\-for\\-men(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/jeans\\-for\\-men(?:/)?$"
+    },
+    {
+      "page": "/joggers-for-men",
+      "regex": "^/joggers\\-for\\-men(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/joggers\\-for\\-men(?:/)?$"
+    },
+    {
       "page": "/login",
       "regex": "^/login(?:/)?$",
       "routeKeys": {},
@@ -228,6 +246,12 @@
       "namedRegex": "^/privacyPolicy(?:/)?$"
     },
     {
+      "page": "/products-under-400",
+      "regex": "^/products\\-under\\-400(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/products\\-under\\-400(?:/)?$"
+    },
+    {
       "page": "/profile",
       "regex": "^/profile(?:/)?$",
       "routeKeys": {},
@@ -246,6 +270,12 @@
       "namedRegex": "^/search(?:/)?$"
     },
     {
+      "page": "/shirts-for-men",
+      "regex": "^/shirts\\-for\\-men(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/shirts\\-for\\-men(?:/)?$"
+    },
+    {
       "page": "/sitemap.xml",
       "regex": "^/sitemap\\.xml(?:/)?$",
       "routeKeys": {},
@@ -256,6 +286,12 @@
       "regex": "^/termsConditions(?:/)?$",
       "routeKeys": {},
       "namedRegex": "^/termsConditions(?:/)?$"
+    },
+    {
+      "page": "/tshirts-for-men",
+      "regex": "^/tshirts\\-for\\-men(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/tshirts\\-for\\-men(?:/)?$"
     },
     {
       "page": "/wishList",

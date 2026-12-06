@@ -1,5 +1,4 @@
 {
-  "/[productCategory]/page": "app/[productCategory]/page.js",
   "/_global-error/page": "app/_global-error/page.js",
   "/_not-found/page": "app/_not-found/page.js",
   "/about/man/page": "app/about/man/page.js",
@@ -14,6 +13,7 @@
   "/adminPanel/productsWeOffer/add/page": "app/adminPanel/productsWeOffer/add/page.js",
   "/adminPanel/productsWeOffer/page": "app/adminPanel/productsWeOffer/page.js",
   "/adminPanel/queries/page": "app/adminPanel/queries/page.js",
+  "/adminPanel/updateProduct/[id]/page": "app/adminPanel/updateProduct/[id]/page.js",
   "/adminPanel/upload/page": "app/adminPanel/upload/page.js",
   "/adminPanel/users/page": "app/adminPanel/users/page.js",
   "/allDeals/page": "app/allDeals/page.js",
@@ -25,6 +25,9 @@
   "/favicon.ico/route": "app/favicon.ico/route.js",
   "/icon0.svg/route": "app/icon0.svg/route.js",
   "/icon1.png/route": "app/icon1.png/route.js",
+  "/jackets/page": "app/jackets/page.js",
+  "/jeans-for-men/page": "app/jeans-for-men/page.js",
+  "/joggers-for-men/page": "app/joggers-for-men/page.js",
   "/login/page": "app/login/page.js",
   "/manifest.json/route": "app/manifest.json/route.js",
   "/newArrivals/page": "app/newArrivals/page.js",
@@ -32,10 +35,13 @@
   "/page": "app/page.js",
   "/privacyPolicy/page": "app/privacyPolicy/page.js",
   "/product/[id]/page": "app/product/[id]/page.js",
+  "/products-under-400/page": "app/products-under-400/page.js",
   "/profile/page": "app/profile/page.js",
   "/robots.txt/route": "app/robots.txt/route.js",
   "/search/page": "app/search/page.js",
+  "/shirts-for-men/page": "app/shirts-for-men/page.js",
   "/sitemap.xml/route": "app/sitemap.xml/route.js",
   "/termsConditions/page": "app/termsConditions/page.js",
+  "/tshirts-for-men/page": "app/tshirts-for-men/page.js",
   "/wishList/page": "app/wishList/page.js"
 }
