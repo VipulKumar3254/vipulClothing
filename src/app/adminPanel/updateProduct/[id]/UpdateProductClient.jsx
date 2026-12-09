@@ -1,24 +1,37 @@
 "use client";
-import { deleteObject, ref as storageRef } from "firebase/storage";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
 import { doc, updateDoc, getDoc } from "firebase/firestore";
+import { deleteObject, ref, uploadBytes, getDownloadURL } from "firebase/storage";
 import { db, storage } from "@/firebaseConfig";
-import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
 import toast from "react-hot-toast";
+import "@/styles/admin.css";
+
+function Thumb({ img }) {
+  const src = useMemo(() => (img instanceof File ? URL.createObjectURL(img) : img?.url || img), [img]);
+  useEffect(() => () => { if (img instanceof File) URL.revokeObjectURL(src); }, [img, src]);
+  return <img src={src} alt="" />;
+}
+
+const moveItem = (items, from, to) => {
+  if (from === null || from === to) return items;
+  const next = [...items];
+  const [dragged] = next.splice(from, 1);
+  next.splice(to, 0, dragged);
+  return next;
+};
 
 export default function UpdateProductClient({ product }) {
-
   const [loading, setLoading] = useState(false);
   const [categories, setCategories] = useState([]);
   const [tempColor, setTempColor] = useState("");
   const [tempSize, setTempSize] = useState("");
+  const [tempTag, setTempTag] = useState("");
   const [dragIndex, setDragIndex] = useState(null);
-const [tempTag, setTempTag] = useState("");
-const [descDragIndex, setDescDragIndex] = useState(null);
+  const [descDragIndex, setDescDragIndex] = useState(null);
 
-
-  const [form, setForm] = useState({
+  const initialForm = {
     ...product,
     price: product.price || "",
     category: product.category || [],
@@ -29,513 +42,286 @@ const [descDragIndex, setDescDragIndex] = useState(null);
     photo: product.photo || [],
     isDeal: product.isDeal || false,
     isNewArrival: product.isNewArrival || false,
-    stock: product.stock || {}
+    stock: product.stock || {},
+  };
+  const [form, setForm] = useState(initialForm);
+  const originalRef = useRef(JSON.stringify(initialForm));
+  const isChanged = JSON.stringify(form) !== originalRef.current;
 
-  });
-  
-  const originalRef = useRef(JSON.stringify(product));
-const isChanged =
-  JSON.stringify(form) !== originalRef.current;
-
-
-  /* 🔹 Fetch categories */
   useEffect(() => {
-    const fetchCategories = async () => {
-      const snap = await getDoc(doc(db, "admin", "categories"));
-      if (snap.exists()) setCategories(snap.data().list || []);
-    };
-    fetchCategories();
+    getDoc(doc(db, "admin", "categories"))
+      .then((snap) => snap.exists() && setCategories(snap.data().list || []))
+      .catch((error) => console.error("Error fetching categories:", error));
   }, []);
 
-  /* 🔹 Basic handlers */
-  const handleChange = (e) =>
-    setForm({ ...form, [e.target.name]: e.target.value });
+  const handleChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
 
-  const handleCategoryChange = (e) =>
-    setForm({
-      ...form,
-      category: Array.from(e.target.selectedOptions).map(o => o.value),
-    });
-
-  /* 🔹 Desc handlers */
-  const addDesc = () =>
-    setForm({ ...form, desc: [...form.desc, { title: "", desc: "" }] });
-
-  const removeDesc = (i) =>
-    setForm({ ...form, desc: form.desc.filter((_, idx) => idx !== i) });
-
-  const handleDescChange = (i, key, val) => {
-    const d = [...form.desc];
-    d[i][key] = val;
-    setForm({ ...form, desc: d });
+  const addCategory = (e) => {
+    const value = e.target.value;
+    if (value && !form.category.includes(value)) setForm({ ...form, category: [...form.category, value] });
   };
+  const removeCategory = (value) => setForm({ ...form, category: form.category.filter((c) => c !== value) });
+
+  const addDesc = () => setForm({ ...form, desc: [...form.desc, { title: "", desc: "" }] });
+  const removeDesc = (i) => setForm({ ...form, desc: form.desc.filter((_, idx) => idx !== i) });
+  const handleDescChange = (i, key, val) => setForm({ ...form, desc: form.desc.map((d, idx) => (idx === i ? { ...d, [key]: val } : d)) });
+
   const handleStockChange = (color, size, value) => {
-  setForm(prev => ({
-    ...prev,
-    stock: {
-      ...prev.stock,
-      [color]: {
-        ...prev.stock?.[color],
-        [size]: Number(value),
-      },
-    },
-  }));
-};
+    setForm((prev) => ({ ...prev, stock: { ...prev.stock, [color]: { ...prev.stock?.[color], [size]: Number(value) } } }));
+  };
 
-const isSizeActive = (size) => form.sizes.includes(size);
-
-
-  /* 🔹 Color / Size chip logic */
- const handleKeyAdd = (e, key, temp, setTemp) => {
-  if (e.key !== "Enter" && e.key !== " ") return;
-
-  e.preventDefault();
-
-  const value = temp.trim().toLowerCase();
-  if (!value) return;
-  if (form[key].includes(value)) return;
-
-  setForm((prev) => ({
-    ...prev,
-    [key]: [...prev[key], value],
-  }));
-
-  setTemp("");
-};
-
+  const handleKeyAdd = (e, key, temp, setTemp) => {
+    if (e.key !== "Enter" && e.key !== " ") return;
+    e.preventDefault();
+    const value = temp.trim().toLowerCase();
+    if (!value || form[key].includes(value)) return;
+    setForm((prev) => ({ ...prev, [key]: [...prev[key], value] }));
+    setTemp("");
+  };
 
   const removeChip = (key, val) => {
-  setForm((prev) => {
-    // 🟥 color remove → stock remove
-    if (key === "color") {
-      const newStock = { ...prev.stock };
-      delete newStock[val];
+    setForm((prev) => {
+      if (key === "color") {
+        const stock = { ...prev.stock };
+        delete stock[val];
+        return { ...prev, color: prev.color.filter((c) => c !== val), stock };
+      }
+      if (key === "sizes") {
+        const stock = { ...prev.stock };
+        Object.keys(stock).forEach((color) => { if (stock[color]) { stock[color] = { ...stock[color] }; delete stock[color][val]; } });
+        return { ...prev, sizes: prev.sizes.filter((s) => s !== val), stock };
+      }
+      return { ...prev, [key]: prev[key].filter((v) => v !== val) };
+    });
+  };
 
-      return {
-        ...prev,
-        color: prev.color.filter((c) => c !== val),
-        stock: newStock,
-      };
-    }
-
-    // 🟨 size remove → remove size from all colors
-    if (key === "sizes") {
-      const newStock = { ...prev.stock };
-      Object.keys(newStock).forEach((color) => {
-        delete newStock[color]?.[val];
-      });
-
-      return {
-        ...prev,
-        sizes: prev.sizes.filter((s) => s !== val),
-        stock: newStock,
-      };
-    }
-
-    // 🟦 tags / others
-    return {
-      ...prev,
-      [key]: prev[key].filter((v) => v !== val),
-    };
-  });
-};
-
-  /* 🔹 Images */
   const handleFileChange = (e) => {
     const file = e.target.files[0];
     if (file) setForm({ ...form, photo: [...form.photo, file] });
+    e.target.value = "";
   };
 
-  const removeImage = (img) =>
-    setForm({ ...form, photo: form.photo.filter(p => p !== img) });
-
   const copyStockToAllColors = (sourceColor) => {
-  setForm((prev) => {
-    const source = prev.stock[sourceColor];
-    if (!source) return prev;
-
-    const newStock = { ...prev.stock };
-    prev.color.forEach((c) => {
-      newStock[c] = { ...source };
+    setForm((prev) => {
+      const source = prev.stock[sourceColor];
+      if (!source) return prev;
+      const stock = { ...prev.stock };
+      prev.color.forEach((c) => { stock[c] = { ...source }; });
+      return { ...prev, stock };
     });
+  };
 
-    return { ...prev, stock: newStock };
-  });
-};
-const handleDeleteImage = async (img, index) => {
-  if (form.photo.length === 1) {
-    toast.error("At least one product image is required");
-    return;
-  }
-
-  const confirmDelete = window.confirm(
-    "Are you sure you want to delete this image?"
-  );
-  if (!confirmDelete) return;
-
-  try {
-    console.log('img.url is ',img?.url);
-
-    
-    if (img?.url) {
-      try
-      {
-  const imgRef = ref(storage, img.url); // 🔥 THIS WORKS
-      await deleteObject(imgRef);
-      }
-      catch(err)
-      {
-        console.error('Error in delete image:', err);
-      }
-    
+  const handleDeleteImage = async (img, index) => {
+    if (form.photo.length === 1) {
+      toast.error("At least one product image is required");
+      return;
     }
+    if (!window.confirm("Are you sure you want to delete this image?")) return;
+    try {
+      if (img?.url) {
+        try { await deleteObject(ref(storage, img.url)); } catch (err) { console.error("Error deleting image from storage:", err); }
+      }
+      setForm((prev) => ({ ...prev, photo: prev.photo.filter((_, i) => i !== index) }));
+      toast.success("Image deleted");
+    } catch (err) {
+      console.error(err);
+      toast.error("Failed to delete image");
+    }
+  };
 
-    setForm((prev) => ({
-      ...prev,
-      photo: prev.photo.filter((_, i) => i !== index),
-    }));
-
-    toast.success("Image deleted successfully");
-  } catch (err) {
-    console.error(err);
-    toast.error("Failed to delete image");
-  }
-};
-
-
-  /* 🔹 Submit */
   const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
-
     try {
-      let photoData = [];
+      const photoData = [];
+      for (const p of form.photo) {
+        if (p instanceof File) {
+          const path = `photos/${Date.now()}_${p.name}`;
+          const r = ref(storage, path);
+          await uploadBytes(r, p);
+          photoData.push({ url: await getDownloadURL(r), path, alt: p.name || "" });
+        } else {
+          photoData.push(p);
+        }
+      }
 
-for (const p of form.photo) {
-  if (p instanceof File) {
-    const path = `photos/${Date.now()}_${p.name}`;
-    const r = ref(storage, path);
+      const stock = Object.fromEntries(Object.entries(form.stock || {}).filter(([color]) => form.color.includes(color)));
+      const totalStock = Object.values(stock).flatMap((c) => Object.values(c || {})).reduce((a, b) => a + Number(b || 0), 0);
+      const next = { ...form, price: Number(form.price), photo: photoData, stock, isOutOfStock: totalStock === 0 };
 
-    await uploadBytes(r, p);
-    const url = await getDownloadURL(r);
-
-    photoData.push({
-      url,
-      path,
-      alt: p.name || "",
-    });
-  } else {
-    // already existing image object
-    photoData.push(p);
-  }
-}
-
-      Object.keys(form.stock).forEach((color) => {
-  if (!form.color.includes(color)) delete form.stock[color];
-});
-
-const totalStock = Object.values(form.stock || {})
-  .flatMap(color => Object.values(color || {}))
-  .reduce((a, b) => a + Number(b || 0), 0);
-
-const isOutOfStock = totalStock === 0;
-
- await updateDoc(doc(db, "products", form.id), {
-  ...form,
-  price: Number(form.price),
-photo: photoData,
-
-  isOutOfStock,
-});
-
-toast.success("Product updated successfully ✅", {
-  duration: 3000,
-});
-
+      await updateDoc(doc(db, "products", form.id), next);
+      setForm(next);
+      originalRef.current = JSON.stringify(next);
+      toast.success("Product updated successfully");
     } catch (err) {
       console.error(err);
-        toast.error("Update failed ❌");
-
+      toast.error("Update failed");
     }
-
     setLoading(false);
   };
 
   return (
-    <div className="container pb-5">
-      <h3 className="mt-4">Update Product</h3>
-     
+    <>
+      <header className="adm-page-head is-split is-flush is-bottom">
+        <div>
+          <span className="adm-label adm-eyebrow">Catalog management</span>
+          <h1>Update Product</h1>
+        </div>
+        <p className="adm-note"><Link href="/adminPanel/allProducts" className="adm-back">Back to all products</Link></p>
+      </header>
 
-      <form onSubmit={handleSubmit}>
-        {/* Title */}
-        <h6>Title</h6>
-        <input className="form-control mb-3" name="title" value={form.title} onChange={handleChange} />
+      <form className="adm-product-form" onSubmit={handleSubmit}>
+        <div className="adm-col-main">
+          <section className="adm-card adm-section">
+            <h2>Core Identity</h2>
+            <div className="adm-field">
+              <label htmlFor="up-category">Product Category</label>
+              <span className="adm-selectbox">
+                <select id="up-category" value="" onChange={addCategory}>
+                  <option value="">Select category</option>
+                  {categories.filter((c) => !form.category.includes(c)).map((c) => <option key={c} value={c}>{c}</option>)}
+                </select>
+                <img src="/admin/select-chevron.svg" alt="" />
+              </span>
+              {form.category.length > 0 && (
+                <div className="adm-chips">
+                  {form.category.map((c) => <button type="button" className="adm-chip-btn" key={c} onClick={() => removeCategory(c)} aria-label={`Remove ${c}`}>{c}<i className="bi bi-x" /></button>)}
+                </div>
+              )}
+            </div>
+            <div className="adm-two">
+              <div className="adm-field">
+                <label htmlFor="up-title">Product Title</label>
+                <input id="up-title" className="adm-input is-lg" name="title" value={form.title || ""} onChange={handleChange} />
+              </div>
+              <div className="adm-field">
+                <label htmlFor="up-sub">Product Sub Title</label>
+                <input id="up-sub" className="adm-input is-lg" name="subTitle" value={form.subTitle || ""} onChange={handleChange} />
+              </div>
+            </div>
+            <div className="adm-toggles">
+              <label><input type="checkbox" checked={form.isDeal} onChange={(e) => setForm({ ...form, isDeal: e.target.checked })} />Deal</label>
+              <label><input type="checkbox" checked={form.isNewArrival} onChange={(e) => setForm({ ...form, isNewArrival: e.target.checked })} />New arrival</label>
+            </div>
+          </section>
 
-        {/* Subtitle */}
-        <h6>Subtitle</h6>
-        <input className="form-control mb-3" name="subTitle" value={form.subTitle} onChange={handleChange} />
+          <section className="adm-card adm-section">
+            <div className="adm-section-head">
+              <h2>Product Description</h2>
+              <button type="button" className="adm-btn adm-btn-tint" onClick={addDesc}><img src="/admin/add-more.svg" alt="" width="18" height="18" />Add Section</button>
+            </div>
+            {form.desc.map((d, i) => (
+              <div
+                key={i}
+                className="adm-desc-block is-draggable"
+                draggable
+                onDragStart={() => setDescDragIndex(i)}
+                onDragOver={(e) => e.preventDefault()}
+                onDrop={() => { setForm({ ...form, desc: moveItem(form.desc, descDragIndex, i) }); setDescDragIndex(null); }}
+              >
+                <span className="adm-drag-hint"><i className="bi bi-grip-vertical" aria-hidden="true" />Drag to reorder</span>
+                <input className="adm-input" aria-label="Section title" placeholder="Section Title" value={d.title} onChange={(e) => handleDescChange(i, "title", e.target.value)} />
+                <textarea className="adm-input is-area" aria-label="Section description" placeholder="Section Description" value={d.desc} onChange={(e) => handleDescChange(i, "desc", e.target.value)} />
+                <button type="button" className="adm-btn adm-btn-danger-soft is-small" onClick={() => removeDesc(i)}>Remove section</button>
+              </div>
+            ))}
+          </section>
 
-        {/* Price */}
-        <h6>Price</h6>
-        <input type="number" className="form-control mb-3" name="price" value={form.price} onChange={handleChange} />
+          <section className="adm-card adm-section">
+            <h2>Product Tags</h2>
+            <div className="adm-field">
+              <label htmlFor="up-tags">Discovery Keywords</label>
+              {form.tags.length > 0 && (
+                <div className="adm-chips">
+                  {form.tags.map((t) => <button type="button" className="adm-chip-btn" key={t} onClick={() => removeChip("tags", t)} aria-label={`Remove tag ${t}`}>{t}<i className="bi bi-x" /></button>)}
+                </div>
+              )}
+              <input id="up-tags" className="adm-input is-lg" placeholder="Type and press space or enter..." value={tempTag} onChange={(e) => setTempTag(e.target.value)} onKeyDown={(e) => handleKeyAdd(e, "tags", tempTag, setTempTag)} />
+            </div>
+          </section>
+        </div>
 
-        {/* Category */}
-        <h6>Category</h6>
-        <select multiple className="form-select mb-3" value={form.category} onChange={handleCategoryChange}>
-          {categories.map(c => <option key={c}>{c}</option>)}
-        </select>
+        <div className="adm-col-side">
+          <section className="adm-card adm-section">
+            <h2>Pricing &amp; Sizing</h2>
+            <div className="adm-field">
+              <label htmlFor="up-price">Product Price</label>
+              <span className="adm-prefixed"><b>₹</b><input id="up-price" type="number" min="0" name="price" value={form.price} onChange={handleChange} /></span>
+            </div>
+            <div className="adm-field">
+              <label htmlFor="up-size">Sizes</label>
+              {form.sizes.length > 0 && (
+                <div className="adm-chips">
+                  {form.sizes.map((s) => <button type="button" className="adm-chip-btn" key={s} onClick={() => removeChip("sizes", s)} aria-label={`Remove size ${s}`}>{s}<i className="bi bi-x" /></button>)}
+                </div>
+              )}
+              <input id="up-size" className="adm-input is-lg" placeholder="Type a size and press enter" value={tempSize} onChange={(e) => setTempSize(e.target.value)} onKeyDown={(e) => handleKeyAdd(e, "sizes", tempSize, setTempSize)} />
+            </div>
+          </section>
 
-        {/* Toggles */}
-        <div className="d-flex gap-4 mb-4">
-          <div>
-            <input type="checkbox" checked={form.isDeal} onChange={e => setForm({ ...form, isDeal: e.target.checked })} /> Deal
+          <section className="adm-card adm-section is-tight">
+            <h2>Product Color</h2>
+            {form.color.length > 0 && (
+              <div className="adm-chips">
+                {form.color.map((c) => <button type="button" className="adm-chip-btn" key={c} onClick={() => removeChip("color", c)} aria-label={`Remove color ${c}`}>{c}<i className="bi bi-x" /></button>)}
+              </div>
+            )}
+            <input className="adm-input" aria-label="Add color" placeholder="Type a color and press enter" value={tempColor} onChange={(e) => setTempColor(e.target.value)} onKeyDown={(e) => handleKeyAdd(e, "color", tempColor, setTempColor)} />
+          </section>
+
+          {form.color.length > 0 && form.sizes.length > 0 && (
+            <section className="adm-card adm-section is-tight">
+              <h2>Stock per Size &amp; Color</h2>
+              {form.color.map((color) => (
+                <div key={color} className="adm-stock is-boxed">
+                  <b>{color}</b>
+                  <div>
+                    {form.sizes.map((size) => {
+                      const qty = Number(form.stock?.[color]?.[size]) || 0;
+                      return (
+                        <label key={size}>{size}
+                          <input type="number" min="0" className="adm-input" value={form.stock?.[color]?.[size] ?? ""} onChange={(e) => handleStockChange(color, size, e.target.value)} />
+                          {qty > 0 && qty < 5 && <small className="adm-low">Low stock</small>}
+                        </label>
+                      );
+                    })}
+                  </div>
+                  <button type="button" className="adm-link" onClick={() => copyStockToAllColors(color)}>Copy stock of {color} to all colors</button>
+                </div>
+              ))}
+            </section>
+          )}
+
+          <section className="adm-card adm-section is-tight">
+            <h2>Product Photos</h2>
+            <p className="adm-hint">Drag photos to change their order.</p>
+            <div className="adm-thumbs">
+              {form.photo.map((img, index) => (
+                <div
+                  key={index}
+                  className="adm-thumb"
+                  draggable
+                  onDragStart={() => setDragIndex(index)}
+                  onDragOver={(e) => e.preventDefault()}
+                  onDrop={() => { setForm({ ...form, photo: moveItem(form.photo, dragIndex, index) }); setDragIndex(null); }}
+                >
+                  <Thumb img={img} />
+                  <button type="button" aria-label="Delete image" onClick={() => handleDeleteImage(img, index)}><i className="bi bi-x" /></button>
+                </div>
+              ))}
+            </div>
+            <label className="adm-filepick">
+              <input type="file" accept="image/*" onChange={handleFileChange} />
+              <span><img src="/admin/file.svg" alt="" width="18" height="18" />Add a photo</span>
+              <em>Choose File</em>
+            </label>
+          </section>
+
+          <div className="adm-form-actions">
+            <button type="submit" className="adm-btn adm-btn-submit" disabled={loading || !isChanged}>{loading ? "UPDATING…" : "UPDATE PRODUCT"}</button>
           </div>
-          <div>
-            <input type="checkbox" checked={form.isNewArrival} onChange={e => setForm({ ...form, isNewArrival: e.target.checked })} /> New Arrival
-          </div>
         </div>
-
-        {/* Colors */}
-        <h6>Colors</h6>
-        <input
-          className="form-control mb-2"
-          placeholder="Type color & press Enter"
-          value={tempColor}
-          onChange={e => setTempColor(e.target.value)}
-          onKeyDown={e => handleKeyAdd(e, "color", tempColor, setTempColor)}
-        />
-        <div className="mb-3">
-          {form.color.map(c => (
-            <span key={c} className="badge bg-secondary me-2">
-              {c} <span style={{ cursor: "pointer" }} onClick={() => removeChip("color", c)}>×</span>
-            </span>
-          ))}
-        </div>
-
-        {/* Sizes */}
-        <h6>Sizes</h6>
-        <input
-          className="form-control mb-2"
-          placeholder="Type size & press Enter"
-          value={tempSize}
-          onChange={e => setTempSize(e.target.value)}
-          onKeyDown={e => handleKeyAdd(e, "sizes", tempSize, setTempSize)}
-        />
-        <div className="mb-3">
-          {form.sizes.map(s => (
-            <span key={s} className="badge bg-dark me-2">
-              {s} <span style={{ cursor: "pointer" }} onClick={() => removeChip("sizes", s)}>×</span>
-            </span>
-          ))}
-        </div>
-        {form.color.length > 0 && form.sizes.length > 0 && (
-  <>
-    <h6 className="mt-4">Stock Per Color & Size</h6>
-{form.color.map((color) => (
-  <div key={color} className="border rounded p-3 mb-3">
-    <strong className="text-capitalize">{color}</strong>
-
-    {form.sizes.map((size) => (
-      <div
-        key={size}
-        className="d-flex align-items-center gap-2 mt-2"
-      >
-        <span style={{ width: 60 }}>{size}</span>
-<input
-  type="number"
-  disabled={!isSizeActive(size)}
-  min="0"
-  className="form-control"
-  style={{ maxWidth: 120 }}
-  value={form.stock?.[color]?.[size] || ""}
-  onChange={(e) =>
-    handleStockChange(color, size, e.target.value)
-  }
-/>
-
-
-        {/* 🔥 Low stock warning */}
-     {Number(form.stock?.[color]?.[size]) > 0 &&
- Number(form.stock?.[color]?.[size]) < 5 && (
-   <small className="text-danger">Low stock ⚠</small>
- )}
-
-      </div>
-    ))}
-
-    {/* ✅ COPY STOCK BUTTON — YAHI LAGTA HAI */}
-    <button
-      type="button"
-      className="btn btn-sm btn-outline-secondary mt-3"
-      onClick={() => copyStockToAllColors(color)}
-    >
-      Copy stock of {color} to all colors
-    </button>
-  </div>
-))}
-
-  </>
-)}
-
-
-
-      {/* Descriptions */}
-<h6>Description Sections</h6>
-
-{form.desc.map((d, i) => (
-  <div
-    key={i}
-    draggable
-    onDragStart={() => setDescDragIndex(i)}
-    onDragOver={(e) => e.preventDefault()}
-    onDrop={() => {
-      const items = [...form.desc];
-      const draggedItem = items[descDragIndex];
-
-      items.splice(descDragIndex, 1);
-      items.splice(i, 0, draggedItem);
-
-      setForm({ ...form, desc: items });
-      setDescDragIndex(null);
-    }}
-    className="border p-3 mb-3"
-    style={{
-      cursor: "grab",
-      background: "#fff",
-      userSelect: "none",
-    }}
-  >
-    {/* 👇 YAHAN ADD KARNA THA */}
-    <div className="text-muted mb-2" style={{ fontSize: 14 }}>
-      ☰ Drag section
-    </div>
-
-    <input
-      className="form-control mb-2"
-      value={d.title}
-      onChange={(e) => handleDescChange(i, "title", e.target.value)}
-    />
-
-    <textarea
-      className="form-control mb-2"
-      rows={3}
-      value={d.desc}
-      onChange={(e) => handleDescChange(i, "desc", e.target.value)}
-    />
-
-    <button
-      type="button"
-      className="btn btn-sm btn-danger"
-      onClick={() => removeDesc(i)}
-    >
-      Remove
-    </button>
-  </div>
-))}
-
-<button
-  type="button"
-  className="btn btn-outline-primary mb-4"
-  onClick={addDesc}
->
-  + Add Section
-</button>
-
-<h6 className="mt-4">Images (Drag to reorder)</h6>
-
-<input type="file" onChange={handleFileChange} />
-
-<div className="d-flex flex-wrap gap-2 mt-3">
-  {form.photo.map((img, index) => (
-    <div
-      key={index}
-      draggable
-      onDragStart={() => setDragIndex(index)}
-      onDragOver={(e) => e.preventDefault()}
-      onDrop={() => {
-        const items = [...form.photo];
-        const dragged = items[dragIndex];
-        items.splice(dragIndex, 1);
-        items.splice(index, 0, dragged);
-        setForm({ ...form, photo: items });
-      }}
-      style={{
-        width: 90,
-        cursor: "grab",
-        border: "2px dashed #ddd",
-        padding: 4,
-        position: "relative",
-      }}
-    >
-      <img
-        src={
-          img instanceof File
-            ? URL.createObjectURL(img)
-            : img.url || img
-        }
-        width="100%"
-        style={{ borderRadius: 6 }}
-      />
-
-      {/* 🔥 DELETE BUTTON */}
-      <button
-        type="button"
-        onClick={() => handleDeleteImage(img, index)}
-        style={{
-          position: "absolute",
-          top: 2,
-          right: 4,
-          background: "red",
-          color: "white",
-          borderRadius: "50%",
-          border: "none",
-          width: 22,
-          height: 22,
-          fontSize: 12,
-          cursor: "pointer",
-        }}
-      >
-        ✕
-      </button>
-    </div>
-  ))}
-</div>
-
-<h6 className="mt-4">Tags</h6>
-
-<input
-  className="form-control mb-2"
-  placeholder="Type tag & press Enter"
-  value={tempTag}
-  onChange={(e) => setTempTag(e.target.value)}
-  onKeyDown={(e) =>
-    handleKeyAdd(e, "tags", tempTag, setTempTag)
-  }
-/>
-
-<div className="mb-3">
-  {form.tags.map((t) => (
-    <span key={t} className="badge bg-info text-dark me-2">
-      {t}
-      <span
-        onClick={() => removeChip("tags", t)}
-        style={{ cursor: "pointer", marginLeft: 6 }}
-      >
-        ×
-      </span>
-    </span>
-  ))}
-</div>
-
-
-<button
-  className="btn btn-primary mt-4"
-  disabled={loading || !isChanged}
->
-  {loading ? "Updating..." : "Update Product"}
-</button>
-
       </form>
-    </div>
+    </>
   );
 }

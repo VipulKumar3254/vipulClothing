@@ -1,78 +1,79 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { collection, getDocs, query, where, updateDoc, doc } from "firebase/firestore";
-import Card from "react-bootstrap/Card";
-import Col from "react-bootstrap/Col";
-import Row from "react-bootstrap/Row";
-import Button from "react-bootstrap/Button";
 import { db } from "@/firebaseConfig";
+import toast from "react-hot-toast";
+import "@/styles/admin.css";
+
+const photoOf = (photo) => {
+  const first = Array.isArray(photo) ? photo[0] : photo;
+  return typeof first === "string" ? first : first?.url || "";
+};
 
 export default function ManageNewArrivals() {
-  const [products, setProducts] = useState([]);
-  const [loading, setLoading] = useState(true);
-
-  const fetchNewArrivals = async () => {
-    setLoading(true);
-    try {
-      const q = query(collection(db, "products"), where("isNewArrival", "==", true));
-      const querySnapshot = await getDocs(q);
-      const items = querySnapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
-      setProducts(items);
-    } catch (error) {
-      console.error("Error fetching new arrivals:", error);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleRemove = async (id) => {
-    try {
-      const docRef = doc(db, "products", id);
-      await updateDoc(docRef, { newArrival: false });
-      setProducts((prev) => prev.filter((item) => item.id !== id));
-    } catch (error) {
-      console.error("Error updating product:", error);
-    }
-  };
+  const [products, setProducts] = useState(null);
 
   useEffect(() => {
-    fetchNewArrivals();
+    getDocs(query(collection(db, "products"), where("isNewArrival", "==", true)))
+      .then((snapshot) => setProducts(snapshot.docs.map((d) => ({ id: d.id, ...d.data() }))))
+      .catch((error) => { console.error("Error fetching new arrivals:", error); setProducts([]); });
   }, []);
 
+  const handleRemove = async (product) => {
+    try {
+      await updateDoc(doc(db, "products", product.id), { isNewArrival: false });
+      setProducts((prev) => prev.filter((item) => item.id !== product.id));
+      toast.success("Removed from new arrivals");
+    } catch (error) {
+      console.error("Error updating product:", error);
+      toast.error("Could not update the product");
+    }
+  };
+
+  const count = products?.length || 0;
+
   return (
-    <div className="container mt-4">
-      <h2 className="text-center mb-4">🛠 Manage New Arrivals</h2>
-      {loading ? (
-        <p className="text-center">Loading...</p>
+    <>
+      <header className="adm-page-head is-split is-flush">
+        <div>
+          <div className="adm-eyebrow-row">
+            <span className="adm-label adm-eyebrow">Storefront</span>
+            {products && <span className="adm-label adm-count">{count} {count === 1 ? "item" : "items"}</span>}
+          </div>
+          <h1>New Arrivals</h1>
+        </div>
+        <Link href="/adminPanel/allProducts" className="adm-btn adm-btn-plain is-tall">Choose from all products</Link>
+      </header>
+
+      {products === null ? (
+        <p className="adm-loading">Loading new arrivals</p>
       ) : products.length === 0 ? (
-        <p className="text-center">No new arrivals to manage.</p>
+        <p className="adm-loading">No new arrivals yet. Mark a product as a new arrival from All Products.</p>
       ) : (
-        <Row xs={1} sm={2} md={3} lg={4} className="g-4">
-          {products.map((product) => (
-            <Col key={product.id}>
-              <Card className="shadow-sm h-100 text-center">
-                <Card.Img
-                  className="mx-auto"
-                  variant="top"
-                  src={product.photo}
-                  alt={product.title}
-                  style={{ height: "250px", width: "200px", objectFit: "cover" }}
-                />
-                <Card.Body>
-                  <Card.Title>{product.title}</Card.Title>
-                  <p>
-                    <strong>₹{product.price}</strong>
-                  </p>
-                  <Button variant="danger" onClick={() => handleRemove(product.id)}>
-                    Remove from New Arrivals
-                  </Button>
-                </Card.Body>
-              </Card>
-            </Col>
-          ))}
-        </Row>
+        <div className="adm-showcase">
+          {products.map((product) => {
+            const photo = photoOf(product.photo);
+            return (
+              <article className="adm-showcase-card" key={product.id}>
+                <div className="adm-showcase-media">
+                  {photo ? <img src={photo} alt={product.title || ""} loading="lazy" /> : <div className="adm-noimg">No image</div>}
+                </div>
+                <div className="adm-showcase-body">
+                  <div>
+                    <h2>{product.title || "Untitled"}</h2>
+                    <p className="adm-price is-plain">₹{new Intl.NumberFormat("en-IN").format(Number(product.price) || 0)}</p>
+                  </div>
+                  <div className="adm-showcase-actions">
+                    <button type="button" className="adm-btn adm-btn-plain is-small is-danger-soft is-grow" onClick={() => handleRemove(product)}>Remove from New Arrivals</button>
+                  </div>
+                </div>
+              </article>
+            );
+          })}
+        </div>
       )}
-    </div>
+    </>
   );
 }
