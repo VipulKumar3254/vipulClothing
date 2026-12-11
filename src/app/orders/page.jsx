@@ -11,7 +11,7 @@ import {
   updateDoc,
 } from "firebase/firestore";
 import { db } from "@/firebaseConfig";
-import { Toaster, toast } from "react-hot-toast";
+import { toast } from "react-hot-toast";
 import OrdersEmpty from "./OrdersEmpty";
 import OrdersHelp from "./OrdersHelp";
 import OrderList from "./OrderList";
@@ -104,8 +104,6 @@ function UserOrders() {
   return (
     <>
       <div className="ord-wrap">
-        <Toaster position="bottom-left" />
-
         {loading ? (
           <p className="ord-loading" role="status">Loading your orders</p>
         ) : !user ? (

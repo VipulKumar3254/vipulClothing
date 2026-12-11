@@ -1,24 +1,11 @@
 "use client";
-import SpinnerOverlay from "./SpinnerOverlay";
-import toast, { Toaster } from "react-hot-toast";
-import Script from "next/script";
-import "@fontsource-variable/jost";
-import React, { useEffect, useState } from "react";
-//   import { useNavigate } from "react-router-dom";
-import { useRouter } from "next/navigation";
-import gif from "@/../public/gif.gif";
-import "bootstrap/dist/css/bootstrap.min.css";
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
-
+import Script from "next/script";
+import { useRouter, useSearchParams } from "next/navigation";
+import toast from "react-hot-toast";
 import { getAuth, onAuthStateChanged } from "firebase/auth";
-import { db, app } from "@/firebaseConfig";
-import {
-  connectFunctionsEmulator,
-  getFunctions,
-  httpsCallable,
-} from "firebase/functions";
-
+import { getFunctions, httpsCallable } from "firebase/functions";
 import {
   collection,
   getDocs,
@@ -26,10 +13,29 @@ import {
   writeBatch,
   serverTimestamp,
   deleteDoc,
-  updateDoc,
   onSnapshot,
 } from "firebase/firestore";
-import { useAccordionButton } from "react-bootstrap";
+import { db, app } from "@/firebaseConfig";
+import "@/styles/checkout.css";
+
+// The server repeats these for online payments, in payment-functions/checkout.js.
+const FREE_SHIPPING_ABOVE = 999;
+const SHIPPING_FEE = 50;
+
+const STATES = [
+  "Andhra Pradesh", "Arunachal Pradesh", "Assam", "Bihar", "Chhattisgarh", "Delhi", "Goa", "Gujarat", "Haryana",
+  "Himachal Pradesh", "Jharkhand", "Karnataka", "Kerala", "Madhya Pradesh", "Maharashtra", "Manipur", "Meghalaya",
+  "Mizoram", "Nagaland", "Odisha", "Punjab", "Rajasthan", "Sikkim", "Tamil Nadu", "Telangana", "Tripura",
+  "Uttar Pradesh", "Uttarakhand", "West Bengal",
+];
+
+const rupees = (value) => {
+  const amount = Number(value) || 0;
+  const decimals = Number.isInteger(amount) ? 0 : 2;
+  return `₹${new Intl.NumberFormat("en-IN", { minimumFractionDigits: decimals, maximumFractionDigits: decimals }).format(amount)}`;
+};
+
+const quantityOf = (item) => Number(item.quantity) || 1;
 
 // A cart item's photo is saved as one URL, but older items hold a list.
 const photoOf = (photo) => {
@@ -37,90 +43,57 @@ const photoOf = (photo) => {
   return typeof first === "string" ? first : first?.url || "";
 };
 
+/** A full-page notice used when there is nothing to fill in. */
+function Notice({ icon, title, text, children }) {
+  return (
+    <div className="co">
+      <section className="co-notice">
+        <i className={`bi ${icon}`} aria-hidden="true" />
+        <h1>{title}</h1>
+        <p>{text}</p>
+        {children}
+      </section>
+    </div>
+  );
+}
+
 const Checkout = () => {
   const searchParams = useSearchParams();
-  const mode = searchParams.get("mode"); // "buy-now" | "cart"
+  const mode = searchParams.get("mode"); // "buy-now" | cart
   const router = useRouter();
-  const functions = getFunctions(app);
-  const [user, setUser] = useState({});
-  //   const location = useLocation();
-  const [orderDetails, setOrderDetails] = useState([]);
-  const [subtotal, setSubtotal] = useState(0);
-  const [discount, setDiscount] = useState(0);
+  const [user, setUser] = useState(undefined); // undefined until sign-in state is known
+  const [orderDetails, setOrderDetails] = useState(null); // null until loaded
   const [couponApplied, setCouponApplied] = useState(false);
   const [couponError, setCouponError] = useState("");
   const [agreed, setAgreed] = useState(false);
-  const [shipping, setShipping] = useState(0);
   const [errors, setErrors] = useState({});
   const [paymentMethod, setPaymentMethod] = useState("online");
-  const [showAnimation, setShowAnimation] = useState(false);
-  const [payment, setPayment] = useState({ orderId: "df", paymentId: null });
-  const [loading, setLoading] = useState(false);
-    const [razorpayLoaded, setRazorpayLoaded] = useState(false);
-    const [loadingPayment,setLoadingPayment] = useState(true)
-  const [form, setForm] = useState({
-    phone: "",
-    street: "",
-    pincode: "",
-    state: "",
-    city: "",
-    notes: "",
-    coupon: "",
-  });
+  const [placed, setPlaced] = useState(null); // { orderId, paymentId } once the order is in
+  const [placing, setPlacing] = useState(false);
+  const [razorpayLoaded, setRazorpayLoaded] = useState(false);
+  const [form, setForm] = useState({ phone: "", street: "", pincode: "", state: "", city: "", notes: "", coupon: "" });
 
-  //  setting the user
+  useEffect(() => onAuthStateChanged(getAuth(), (current) => setUser(current || null)), []);
+
   useEffect(() => {
-    const auth = getAuth();
-    onAuthStateChanged(auth, (user) => {
-      if (user) {
-        console.log(user);
-        setUser(user);
-      } else {
-        setUser(null);
-        console.log("user not logged in ");
-      }
-    });
-  }, []);
-useEffect(() => {
-  if (!user) return;
+    if (!user) return undefined;
+    if (mode === "buy-now") {
+      const raw = sessionStorage.getItem("buyNow");
+      setOrderDetails(raw ? [JSON.parse(raw)] : []);
+      return undefined;
+    }
+    return onSnapshot(
+      collection(db, `users/${user.uid}/cart`),
+      (snapshot) => setOrderDetails(snapshot.docs.map((d) => ({ id: d.id, ...d.data() }))),
+      (error) => { console.error("Unable to read the cart", error); setOrderDetails([]); toast.error("Your bag did not load. Refresh the page."); },
+    );
+  }, [user, mode]);
 
-  let unsubscribe; // define it for cleanup
-  setLoading(true);
-
-  if (mode === "buy-now") {
-    const raw = sessionStorage.getItem("buyNow");
-    const product = raw ? JSON.parse(raw) : null;
-    setOrderDetails(product ? [product] : []);
-
-    const subtotal = product ? (Number(product.price) || 0) * (Number(product.quantity) || 1) : 0;
-    setSubtotal(subtotal);
-
-    setLoading(false);
-  } else {
-    const cartRef = collection(db, `users/${user.uid}/cart`);
-    unsubscribe = onSnapshot(cartRef, (snapshot) => {
-      const cartData = snapshot.docs.map((doc) => ({
-        id: doc.id,
-        ...doc.data(),
-      }));
-
-      setOrderDetails(cartData);
-
-      const subtotal = cartData.reduce(
-        (total, item) => total + (Number(item.price) || 0) * (Number(item.quantity) || 1),
-        0
-      );
-      console.log("subtotal is", subtotal);
-      setSubtotal(subtotal);
-
-      setLoading(false);
-    });
-  }
-
-  return () => {
-    if (unsubscribe) unsubscribe(); // cleanup
-  };
-}, [user, mode]);
+  const items = orderDetails || [];
+  const subtotal = items.reduce((total, item) => total + (Number(item.price) || 0) * quantityOf(item), 0);
+  const discount = couponApplied ? subtotal * 0.05 : 0;
+  const shipping = subtotal - discount > FREE_SHIPPING_ABOVE ? 0 : SHIPPING_FEE;
+  const total = subtotal - discount + shipping;
 
   // Takes what was just ordered out of the cart. "Buy now" orders never came from it.
   const clearOrderedFromCart = async () => {
@@ -134,133 +107,117 @@ useEffect(() => {
     }
   };
 
-  const states = [
-    "Andhra Pradesh",
-    "Arunachal Pradesh",
-    "Assam",
-    "Bihar",
-    "Chhattisgarh",
-    "Delhi",
-    "Goa",
-    "Gujarat",
-    "Haryana",
-    "Himachal Pradesh",
-    "Jharkhand",
-    "Karnataka",
-    "Kerala",
-    "Madhya Pradesh",
-    "Maharashtra",
-    "Manipur",
-    "Meghalaya",
-    "Mizoram",
-    "Nagaland",
-    "Odisha",
-    "Punjab",
-    "Rajasthan",
-    "Sikkim",
-    "Tamil Nadu",
-    "Telangana",
-    "Tripura",
-    "Uttar Pradesh",
-    "Uttarakhand",
-    "West Bengal",
-  ];
-
- 
-  useEffect(() => {
-    const effectiveSubtotal = subtotal - discount;
-    setShipping(effectiveSubtotal > 999 ? 0 : 50);
-  }, [subtotal, discount]);
-
   const handleChange = (e) => {
-    setForm({ ...form, [e.target.name]: e.target.value });
-    setErrors({ ...errors, [e.target.name]: "" }); // clear field error
-  };
-
-  const checkIfFirstOrder = async (userId) => {
-    const userOrdersRef = collection(db, `users/${userId}/orders`);
-    const snapshot = await getDocs(userOrdersRef);
-    return snapshot.empty;
+    const { name } = e.target;
+    let { value } = e.target;
+    if (name === "phone") value = value.replace(/\D/g, "").slice(0, 10);
+    if (name === "pincode") value = value.replace(/\D/g, "").slice(0, 6);
+    setForm((f) => ({ ...f, [name]: value }));
+    setErrors((prev) => ({ ...prev, [name]: "" }));
+    if (name === "coupon") setCouponError("");
   };
 
   const applyCoupon = async () => {
     setCouponError("");
-
-    const auth = getAuth();
-    const user = auth.currentUser;
-
-    if (!user) {
-      setCouponError("Please login to apply a coupon.");
+    if (form.coupon.trim().toUpperCase() !== "WELCOME5") {
+      setCouponError("That coupon code is not valid");
       return;
     }
-
-    if (form.coupon === "WELCOME5") {
-      const isFirst = await checkIfFirstOrder(user.uid);
-      if (isFirst) {
-        const discountAmount = subtotal * 0.05;
-        setDiscount(discountAmount);
-        setCouponApplied(true);
-      } else {
-        setCouponError("WELCOME5 can only be used for your first order.");
-        setForm({ ...form, coupon: "" });
-        setDiscount(0);
-        setCouponApplied(false);
-      }
-    } else {
-      setCouponError("Invalid coupon code.");
-      setForm({ ...form, coupon: "" });
-      setDiscount(0);
-      setCouponApplied(false);
+    try {
+      const previous = await getDocs(collection(db, `users/${user.uid}/orders`));
+      if (previous.empty) setCouponApplied(true);
+      else setCouponError("WELCOME5 is only for your first order");
+    } catch (error) {
+      console.error("Unable to check the coupon", error);
+      setCouponError("Could not check the coupon. Try again.");
     }
   };
 
+  // Checked in the order the fields appear, so focus lands on the first problem.
   const validateForm = () => {
     const newErrors = {};
-    const phoneRegex = /^[6-9]\d{9}$/;
-    const pinRegex = /^\d{6}$/;
-
-    if (!phoneRegex.test(form.phone)) {
-      newErrors.phone = "Enter a valid 10-digit Indian phone number.";
-    }
-    if (!pinRegex.test(form.pincode)) {
-      newErrors.pincode = "Enter a valid 6-digit pincode.";
-    }
-    if (!form.street) {
-      newErrors.street = "Street address is required.";
-    }
-    if (!form.city) {
-      newErrors.city = "City is required.";
-    }
-    if (!form.state) {
-      newErrors.state = "State is required.";
-    }
-    if (!agreed) {
-      newErrors.agreed = "You must agree to the Terms and Conditions.";
-    }
-
+    if (!/^[6-9]\d{9}$/.test(form.phone)) newErrors.phone = "Enter a 10 digit Indian mobile number";
+    if (!form.street.trim()) newErrors.street = "Enter your street address";
+    if (!/^\d{6}$/.test(form.pincode)) newErrors.pincode = "Enter a 6 digit pincode";
+    if (!form.city.trim()) newErrors.city = "Enter your city";
+    if (!form.state) newErrors.state = "Choose your state";
+    if (!agreed) newErrors.agreed = "Agree to the terms to continue";
     setErrors(newErrors);
-    return Object.keys(newErrors).length === 0;
+    const first = Object.keys(newErrors)[0];
+    if (first) document.getElementById(`co-${first}`)?.focus();
+    return !first;
   };
 
-  const handlePlaceOrder = async () => {
-       if (!razorpayLoaded) {
-      alert("Payment system is still loading. Please wait a moment.");
-      return;
+  const showPlaced = (details) => {
+    setPlacing(false);
+    setPlaced(details);
+    window.scrollTo(0, 0);
+    setTimeout(() => router.push("/orders"), 10000);
+  };
+
+  // The server prices the order and saves it only after Razorpay confirms the money,
+  // so closing the payment window leaves nothing behind.
+  const payOnline = async () => {
+    const startFailed = "Online payment could not start. Try again or choose cash on delivery.";
+    try {
+      const functions = getFunctions(app);
+      const { data } = await httpsCallable(functions, "createPaymentOrder")({
+        items: orderDetails.map((item) => ({ productId: item.productId || item.id, quantity: quantityOf(item), size: item.size, color: item.color })),
+        cartIds: mode === "buy-now" ? [] : orderDetails.map((item) => item.id),
+        coupon: couponApplied ? "WELCOME5" : "",
+        delivery: { phone: form.phone, street: form.street, city: form.city, state: form.state, pincode: form.pincode, notes: form.notes },
+        expectedTotal: total,
+      });
+
+      if (data.changed) {
+        setOrderDetails((current) => current.map((item) => {
+          const latest = data.products.find((p) => p.productId === (item.productId || item.id));
+          return latest ? { ...item, price: latest.price } : item;
+        }));
+        setPlacing(false);
+        toast.error(`Prices have changed. Your total is now ${rupees(data.total)}. Check it, then continue.`);
+        return;
+      }
+
+      const razor = new window.Razorpay({
+        key: data.keyId,
+        amount: data.amount,
+        currency: "INR",
+        name: "Kumar Fashion Store",
+        description: "Payment for your order",
+        image: "/logo.png",
+        order_id: data.razorpayOrderId,
+        handler: async (response) => {
+          const paymentId = response.razorpay_payment_id;
+          try {
+            const confirmed = await httpsCallable(functions, "confirmPayment")(response);
+            showPlaced({ orderId: confirmed.data.orderId, paymentId });
+          } catch (error) {
+            // The money has been taken, so never report this as a failed payment.
+            console.error("Unable to confirm the payment", error);
+            showPlaced({ orderId: null, paymentId });
+          }
+        },
+        modal: {
+          ondismiss: () => {
+            setPlacing(false);
+            toast.error("Payment was not completed. Nothing was ordered.");
+          },
+        },
+        prefill: { name: user.displayName || "Customer", email: user.email, contact: form.phone },
+        notes: { address: `${form.street}, ${form.city}, ${form.state}` },
+        theme: { color: "#283618" },
+      });
+      razor.open();
+    } catch (error) {
+      console.error("Unable to start the payment", error);
+      setPlacing(false);
+      const explained = ["functions/failed-precondition", "functions/invalid-argument"].includes(error.code);
+      toast.error(explained ? error.message : startFailed);
     }
+  };
 
-    if (!validateForm()) return;
-    if (!user) {
-      alert("Please login first.");
-      return;
-    }
-    setLoading(true); // 🔥 Show spinner
-
-    const productsToSend = orderDetails.map((item) => ({
-      productId: item.productId,
-      quantity: item.quantity || 1,
-    }));
-
-    // 2. Prepare full order data for Firestore
+  const placeCashOrder = async () => {
     const fullOrder = {
       userId: user.uid,
       phone: form.phone,
@@ -271,20 +228,19 @@ useEffect(() => {
         pincode: form.pincode,
       },
       notes: form.notes || "",
-      products: [...orderDetails], // <--- ALL PRODUCTS from cart
+      products: [...orderDetails],
       subtotal,
       discount,
       shipping,
-      totalAmount: subtotal - discount + shipping,
+      totalAmount: total,
       razorpayOrderId: null,
-      paymentStatus: paymentMethod === "cod" ? "Pending (COD)" : "Pending",
+      paymentStatus: "Pending (COD)",
       status: "Order Requested",
       createdAt: serverTimestamp(),
     };
 
-    // 3. Save the order and the user's reference to it together, so neither exists alone
+    // Save the order and the user's reference to it together, so neither exists alone
     const orderDocRef = doc(collection(db, "orders"));
-    const orderId = orderDocRef.id;
     try {
       const batch = writeBatch(db);
       batch.set(orderDocRef, fullOrder);
@@ -295,403 +251,194 @@ useEffect(() => {
       await batch.commit();
     } catch (error) {
       console.error("Error placing order: ", error);
-      setLoading(false);
+      setPlacing(false);
       toast.error("Your order was not placed. Please try again.");
       return;
     }
 
-    if (paymentMethod === "online") {
-      // 💳 Razorpay path
-      // connectFunctionsEmulator(functions, "localhost", 5001);
-      const createOrder = httpsCallable(functions, "orderWala");
-      const res = await createOrder({ products: productsToSend });
-      const orderData = res.data;
-      console.log("from the server", res.data);
-
-      const options = {
-        key: "rzp_test_WuIdTI6w0lb8jL",
-        amount: orderData.amount,
-        currency: "INR",
-        name: "Kumar Fashion Store",
-        description: "Payment for your order",
-        image: "/logo.png",
-        order_id: orderData.id,
-
-        handler: async function (response) {
-          setLoading(false);
-          setPayment({
-            orderId: orderDocRef.id,
-            paymentId: response.razorpay_payment_id,
-          });
-
-          setShowAnimation(true);
-          clearOrderedFromCart();
-          console.log("Payment successful:", response);
-          await updateDoc(doc(db, "orders", orderId), {
-            paymentStatus: "Paid",
-            razorpayPaymentId: response.razorpay_payment_id,
-            razorpayOrderId: orderData.id,
-          });
-          setTimeout(() => {
-            router.push("/orders", {
-              state: {
-                orderId: orderId,
-                paymentId: response.razorpay_payment_id,
-              },
-            });
-          }, 10000); // 8 second delay
-        },
-
-        modal: {
-          ondismiss: async function () {
-            await updateDoc(doc(db, "orders", orderId), {
-              paymentStatus: "Pending payment failed",
-              razorpayOrderId: orderData.id,
-              retryTimestamp: serverTimestamp(),
-            });
-            setLoading(false);
-
-            toast.custom(
-              (t) => (
-                <div
-                  className="toaster bg-warning text-white px-5 py-2  shadow-sm d-flex justify-content-between align-items-center "
-                  style={{
-                    fontFamily: "Jost Variable",
-                    fontSize: "12px",
-                    width: "",
-                  }}
-                >
-                  <span className="text-center">
-                    You didn't complete the payment.Please try again.
-                  </span>
-
-                  <button
-                    className="btn btn-sm btn-light ms-3"
-                    onClick={() => toast.dismiss(t.id)}
-                    style={{ fontSize: "12px" }}
-                  >
-                    Close
-                  </button>
-                </div>
-              ),
-              { duration: 3000 }
-            );
-          },
-        },
-        prefill: {
-          name: user.displayName || "Customer",
-          email: user.email,
-          contact: form.phone,
-        },
-        notes: {
-          address: `${form.street}, ${form.city}, ${form.state}`,
-        },
-        theme: {
-          color: "#3399cc",
-        },
-      };
-
-      const razor = new window.Razorpay(options);
-      razor.open();
-    } else {
-      // 🧾 COD path: the order above is the only one
-      clearOrderedFromCart();
-      setLoading(false);
-      setPayment({ orderId });
-      setShowAnimation(true);
-      setTimeout(() => {
-        router.push("/orders");
-      }, 10000); // 10 second delay
-    }
+    showPlaced({ orderId: orderDocRef.id, paymentId: null });
+    clearOrderedFromCart();
   };
 
+  const handlePlaceOrder = async (event) => {
+    event?.preventDefault();
+    if (placing) return;
+    if (!validateForm()) return;
+    if (paymentMethod === "online" && !razorpayLoaded) {
+      toast.error("Payment is still loading. Try again in a moment.");
+      return;
+    }
+    setPlacing(true);
+    await (paymentMethod === "online" ? payOnline() : placeCashOrder());
+  };
+
+  const field = (name) => ({
+    id: `co-${name}`,
+    name,
+    value: form[name],
+    onChange: handleChange,
+    "aria-invalid": errors[name] ? true : undefined,
+    "aria-describedby": errors[name] ? `co-${name}-error` : undefined,
+  });
+  const error = (name) => errors[name] && <p className="co-error" id={`co-${name}-error`}>{errors[name]}</p>;
+
+  const razorpayScript = <Script src="https://checkout.razorpay.com/v1/checkout.js" strategy="afterInteractive" onReady={() => setRazorpayLoaded(true)} />;
+
+  if (placed) {
+    const cod = paymentMethod === "cod";
+    const title = cod ? "Order placed" : placed.orderId ? "Payment successful" : "Payment received";
+    const text = cod
+      ? "Our team will call you to verify the order. Pay in cash when it arrives."
+      : placed.orderId ? "Your order has been placed." : "We are still confirming your order. It will show in your orders shortly. Keep the payment ID below.";
+    return (
+      <Notice icon="bi-check2" title={title} text={text}>
+        <dl className="co-receipt">
+          {placed.orderId && <div><dt>Order ID</dt><dd>{placed.orderId}</dd></div>}
+          {placed.paymentId && <div><dt>Payment ID</dt><dd>{placed.paymentId}</dd></div>}
+        </dl>
+        <Link href="/orders" className="co-primary">View your orders</Link>
+        <small>Taking you there in a few seconds</small>
+      </Notice>
+    );
+  }
+
+  if (user === null) {
+    return (
+      <>
+        {razorpayScript}
+        <Notice icon="bi-person" title="Sign in to check out" text="Your bag and orders are saved to your account">
+          <Link href="/login" className="co-primary">Sign in</Link>
+        </Notice>
+      </>
+    );
+  }
+
+  if (orderDetails === null) {
+    return <>{razorpayScript}<div className="co"><p className="co-loading" role="status">Loading your order</p></div></>;
+  }
+
+  if (!items.length) {
+    return (
+      <>
+        {razorpayScript}
+        <Notice icon="bi-bag" title="Nothing to check out" text="Add something to your bag first">
+          <Link href="/newArrivals" className="co-primary">Shop new arrivals</Link>
+        </Notice>
+      </>
+    );
+  }
+
   return (
-    <>
-      <Script
-        src="https://checkout.razorpay.com/v1/checkout.js"
-        strategy="afterInteractive"
-        onLoad={() => {
-          console.log("Razorpay script loaded");
-          setRazorpayLoaded(true);
-        }}
-      />
-      <div className="container mt-5">
-        <h3 style={{ fontFamily: "Jost Variable" }} className="mb-4">
-          Checkout
-        </h3>
-        <div className="row">
-          {/* Left - Form */}
-          <div className="col-md-7">
-            <form style={{ fontFamily: "Jost Variable" }}>
-              <div className="mb-3">
-                <label className="form-label">
-                  Phone Number (for tele-verification)
-                </label>
-                <input
-                  type="tel"
-                  className="form-control"
-                  name="phone"
-                  value={form.phone}
-                  onChange={handleChange}
-                />
-                {errors.phone && (
-                  <div className="text-danger">{errors.phone}</div>
-                )}
+    <div className="co">
+      {razorpayScript}
+      <form className="co-inner" onSubmit={handlePlaceOrder} noValidate>
+        <h1>Checkout</h1>
+
+        <div className="co-main">
+          <section className="co-card" aria-labelledby="co-delivery">
+            <h2 id="co-delivery">Delivery details</h2>
+            <div className="co-field">
+              <label htmlFor="co-phone">Mobile number</label>
+              <div className="co-prefixed">
+                <span aria-hidden="true">+91</span>
+                <input type="tel" inputMode="numeric" autoComplete="tel-national" {...field("phone")} />
               </div>
-
-              <h5 className="mt-4">Shipping Address</h5>
-
-              <div className="mb-3">
-                <label className="form-label">Street Address</label>
-                <input
-                  type="text"
-                  className="form-control"
-                  name="street"
-                  value={form.street}
-                  onChange={handleChange}
-                />
-                {errors.street && (
-                  <div className="text-danger">{errors.street}</div>
-                )}
-              </div>
-
-              <div className="row">
-                <div className="col-md-4 mb-3">
-                  <label className="form-label">Pincode</label>
-                  <input
-                    type="text"
-                    className="form-control"
-                    name="pincode"
-                    value={form.pincode}
-                    onChange={handleChange}
-                  />
-                  {errors.pincode && (
-                    <div className="text-danger">{errors.pincode}</div>
-                  )}
-                </div>
-                <div className="col-md-4 mb-3">
-                  <label className="form-label">State</label>
-                  <select
-                    className="form-select"
-                    name="state"
-                    value={form.state}
-                    onChange={handleChange}
-                  >
-                    <option value="">Select State</option>
-                    {states.map((st) => (
-                      <option key={st} value={st}>
-                        {st}
-                      </option>
-                    ))}
-                  </select>
-                  {errors.state && (
-                    <div className="text-danger">{errors.state}</div>
-                  )}
-                </div>
-                <div className="col-md-4 mb-3">
-                  <label className="form-label">City</label>
-                  <input
-                    type="text"
-                    className="form-control"
-                    name="city"
-                    value={form.city}
-                    onChange={handleChange}
-                  />
-                  {errors.city && (
-                    <div className="text-danger">{errors.city}</div>
-                  )}
-                </div>
-              </div>
-
-              <div className="mb-3">
-                <label className="form-label">Order Notes (Optional)</label>
-                <textarea
-                  className="form-control"
-                  name="notes"
-                  rows="3"
-                  value={form.notes}
-                  onChange={handleChange}
-                ></textarea>
-              </div>
-            </form>
-          </div>
-
-          {/* Right - Summary */}
-          <div style={{ fontFamily: "Jost Variable" }} className="col-md-5">
-            <div className="card p-3 shadow-sm ">
-              <div className="d-flex ">
-                {orderDetails.length > 0 &&
-                  orderDetails.map((item, index) => (
-                    <img
-                      key={index}
-                      className="m-1"
-                      src={photoOf(item.photo)}
-                      alt={`Product ${index + 1}`}
-                      style={{
-                        width: "90px",
-                        height: "auto",
-                        objectFit: "cover",
-                        marginBottom: "10px",
-                      }}
-                    />
-                  ))}
-              </div>
-
-              <div className="d-flex justify-content-between">
-                <span>Subtotal:</span>
-                <strong>₹{subtotal}</strong>
-              </div>
-
-              {couponApplied && (
-                <div className="d-flex justify-content-between text-success">
-                  <span>Coupon Discount:</span>
-                  <strong>- ₹{discount.toFixed(0)}</strong>
-                </div>
-              )}
-
-              <div className="d-flex justify-content-between">
-                <span>Shipping:</span>
-                <strong>{shipping === 0 ? "Free" : `₹${shipping}`}</strong>
-              </div>
-
-              <div className="d-flex justify-content-between mt-2">
-                <span>Total:</span>
-                <strong>₹{(subtotal - discount + shipping).toFixed(0)}</strong>
-              </div>
-
-              <hr />
-              <h5>Apply Coupon</h5>
-              <div className="input-group mb-1">
-                <input
-                  type="text"
-                  className="form-control"
-                  name="coupon"
-                  placeholder="Enter coupon code"
-                  value={form.coupon}
-                  onChange={handleChange}
-                />
-                <button
-                  className="btn btn-outline-secondary"
-                  type="button"
-                  onClick={applyCoupon}
-                >
-                  Apply
-                </button>
-              </div>
-              {couponError && <div className="text-danger">{couponError}</div>}
-
-              <hr />
-              <h6>Payment Method</h6>
-              <div className="form-check mb-3">
-                <input
-                  className="form-check-input"
-                  type="radio"
-                  name="paymentMethod"
-                  id="cod"
-                  checked={paymentMethod === "cod"}
-                  onChange={() => setPaymentMethod("cod")}
-                  readOnly
-                />
-                <label className="form-check-label" htmlFor="cod">
-                  Cash on Delivery (COD)
-                </label>
-              </div>
-              <div className="form-check mb-3">
-                <input
-                  className="form-check-input"
-                  type="radio"
-                  name="paymentMethod"
-                  id="cod"
-                  readOnly
-                  checked={paymentMethod === "online"}
-                  onChange={() => setPaymentMethod("online")}
-                />
-                <label className="form-check-label" htmlFor="cod">
-                  Pay via UPI / Card / Netbanking
-                </label>
-              </div>
-
-              <div className="form-check mb-3">
-                <input
-                  className="form-check-input"
-                  type="checkbox"
-                  id="terms"
-                  checked={agreed}
-                  onChange={(e) => setAgreed(e.target.checked)}
-                />
-                <label className="form-check-label" htmlFor="terms">
-                  I agree with{" "}
-                  <Link href={"/termsConditions"} target="_blank">
-                    Terms and Conditions
-                  </Link>
-                </label>
-                {errors.agreed && (
-                  <div className="text-danger">{errors.agreed}</div>
-                )}
-              </div>
-
-              <button
-                className="btn btn-primary w-100"
-                onClick={handlePlaceOrder}
-              >
-            {razorpayLoaded ? "Processing..." : "Pay Now"}
-              </button>
+              {errors.phone ? error("phone") : <p className="co-hint">We call this number to confirm your order</p>}
             </div>
-          </div>
+            <div className="co-field">
+              <label htmlFor="co-street">Street address</label>
+              <input type="text" autoComplete="street-address" {...field("street")} />
+              {error("street")}
+            </div>
+            <div className="co-row">
+              <div className="co-field">
+                <label htmlFor="co-pincode">Pincode</label>
+                <input type="text" inputMode="numeric" autoComplete="postal-code" {...field("pincode")} />
+                {error("pincode")}
+              </div>
+              <div className="co-field">
+                <label htmlFor="co-city">City</label>
+                <input type="text" autoComplete="address-level2" {...field("city")} />
+                {error("city")}
+              </div>
+              <div className="co-field">
+                <label htmlFor="co-state">State</label>
+                <select autoComplete="address-level1" {...field("state")}>
+                  <option value="">Select state</option>
+                  {STATES.map((name) => <option key={name} value={name}>{name}</option>)}
+                </select>
+                {error("state")}
+              </div>
+            </div>
+            <div className="co-field">
+              <label htmlFor="co-notes">Order notes <em>optional</em></label>
+              <textarea rows={3} {...field("notes")} />
+            </div>
+          </section>
+
+          <fieldset className="co-card co-pay">
+            <legend>Payment</legend>
+            {[
+              ["online", "Pay online", "UPI, card or netbanking"],
+              ["cod", "Cash on delivery", "Pay when it arrives, after we call to confirm"],
+            ].map(([value, title, text]) => (
+              <label key={value} className="co-method">
+                <input type="radio" name="paymentMethod" value={value} checked={paymentMethod === value} onChange={() => setPaymentMethod(value)} />
+                <span><b>{title}</b><small>{text}</small></span>
+              </label>
+            ))}
+          </fieldset>
         </div>
-      </div>
-      {showAnimation && (
-        <div>
-          <div
-            style={{
-              position: "fixed",
-              top: 0,
-              left: 0,
-              width: "100vw",
-              height: "100vh",
-              backgroundColor: "#28a745", // Green background
-              zIndex: 9999,
-              display: "flex",
-              flexDirection: "column",
-              justifyContent: "center",
-              alignItems: "center",
-              color: "white",
-              textAlign: "center",
-            }}
-          >
-            <img
-              src={gif.src}
-              alt="Success"
-              style={{ width: "", marginBottom: "20px" }}
-            />
 
-            <h2>{paymentMethod === "cod" ? "Order placed" : "Payment successful"}</h2>
-            <div className="">
-              <h4 className="d-inline">Order Id:</h4>
-              <p className="d-inline"> {payment.orderId}</p> <br />
-              {payment.paymentId && (
-                <>
-                  <h4 className="d-inline">Payment Id: </h4>{" "}
-                  <p className="d-inline">{payment.paymentId}</p>
-                </>
-              )}
+        <aside className="co-card co-summary" aria-labelledby="co-summary">
+          <h2 id="co-summary">Order summary</h2>
+          <ul>
+            {items.map((item, index) => {
+              const photo = photoOf(item.photo);
+              return (
+                <li key={item.id || index}>
+                  {photo ? <img src={photo} alt="" width="56" height="70" /> : <span className="co-noimg" aria-hidden="true"><i className="bi bi-image" /></span>}
+                  <div>
+                    <b>{item.title}</b>
+                    <span>{[item.color, item.size && `Size ${item.size}`, `Qty ${quantityOf(item)}`].filter(Boolean).join(" · ")}</span>
+                  </div>
+                  <p>{rupees((Number(item.price) || 0) * quantityOf(item))}</p>
+                </li>
+              );
+            })}
+          </ul>
+
+          <div className="co-coupon">
+            <label htmlFor="co-coupon">Coupon code</label>
+            <div>
+              <input type="text" autoCapitalize="characters" disabled={couponApplied} {...field("coupon")} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); applyCoupon(); } }} />
+              <button type="button" onClick={applyCoupon} disabled={couponApplied || !form.coupon.trim()}>{couponApplied ? "Applied" : "Apply"}</button>
             </div>
-            <div className="mt-3">
-              {paymentMethod == "cod" && (
-                <>
-                  Our team will contact you as soon as possible for
-                  tele-verification.
-                </>
-              )}
-              <p className="">{paymentMethod === "cod" ? "Taking you to your orders..." : "Your order has been placed. Redirecting..."}</p>
-            </div>
+            {couponError && <p className="co-error" role="alert">{couponError}</p>}
           </div>
-        </div>
-      )}
-      <Toaster position="bottom-left" />
 
-      {loading && <SpinnerOverlay />}
-    </>
+          <dl className="co-totals">
+            <div><dt>Subtotal</dt><dd>{rupees(subtotal)}</dd></div>
+            {couponApplied && <div className="is-saving"><dt>Coupon discount</dt><dd>−{rupees(discount)}</dd></div>}
+            <div><dt>Shipping</dt><dd>{shipping === 0 ? "Free" : rupees(shipping)}</dd></div>
+            <div className="is-total"><dt>Total</dt><dd>{rupees(total)}</dd></div>
+          </dl>
+          {shipping > 0 && <p className="co-hint">Shipping is free on orders above {rupees(FREE_SHIPPING_ABOVE)}</p>}
+
+          <div className="co-terms">
+            <label>
+              <input id="co-agreed" type="checkbox" checked={agreed} onChange={(e) => { setAgreed(e.target.checked); setErrors((prev) => ({ ...prev, agreed: "" })); }} />
+              <span>I agree with the <Link href="/termsConditions" target="_blank">terms and conditions</Link></span>
+            </label>
+            {error("agreed")}
+          </div>
+
+          <button type="submit" className="co-primary" disabled={placing}>
+            {placing ? "Placing order…" : paymentMethod === "cod" ? "Place order" : "Continue to payment"}
+          </button>
+        </aside>
+      </form>
+    </div>
   );
 };
 export default Checkout;
