@@ -66,8 +66,7 @@ export default function AdminShell({ children }) {
       <aside className={`adm-sidebar${open ? " is-open" : ""}`} aria-label="Admin navigation">
         <div className="adm-sidebar-top">
           <div className="adm-brand">
-            <img src="/admin/logo.png" alt="Kumar Fashion Store" width="203" height="36" />
-            <span>ATELIER ADMIN</span>
+            <img src="/logo.png" alt="Kumar Fashion Store" width="154" height="45" />
           </div>
           <nav className="adm-nav">
             {NAV.map((item) => {

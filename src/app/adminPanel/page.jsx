@@ -17,7 +17,7 @@ export default function AdminPanel() {
     const auth = getAuth();
     onAuthStateChanged(auth, async (user) => {
       if (!user) {
-        router.push("/apLogin");
+        router.push("/login");
         return;
       }
       const docRef = doc(db, "users", user.uid);
@@ -25,7 +25,7 @@ export default function AdminPanel() {
       if (docSnap.exists() && docSnap.data().isAdmin) {
         setIsAdmin(true);
       } else {
-        router.push("/apLogin");
+        router.push("/login");
       }
     });
   }, [router]);

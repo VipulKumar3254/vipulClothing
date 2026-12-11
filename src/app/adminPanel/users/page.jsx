@@ -28,7 +28,7 @@ function Users() {
     const unsubscribe = onAuthStateChanged(getAuth(), async (user) => {
       if (!user) {
         setIsAdmin(false);
-        router.push("/apLogin");
+        router.push("/login");
         return;
       }
       try {
@@ -39,7 +39,7 @@ function Users() {
           setUsers(snapshot.docs.map((d) => ({ id: d.id, ...d.data() })));
         } else {
           setIsAdmin(false);
-          router.push("/apLogin");
+          router.push("/login");
         }
       } catch (error) {
         console.error("Error loading customers:", error);
