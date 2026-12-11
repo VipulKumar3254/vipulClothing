@@ -23,7 +23,7 @@ import {
   collection,
   getDocs,
   doc,
-  addDoc,
+  writeBatch,
   serverTimestamp,
   deleteDoc,
   updateDoc,
@@ -46,7 +46,6 @@ const Checkout = () => {
   const [agreed, setAgreed] = useState(false);
   const [shipping, setShipping] = useState(0);
   const [errors, setErrors] = useState({});
-  const [removeCart, setRemoveCart] = useState(false);
   const [paymentMethod, setPaymentMethod] = useState("online");
   const [showAnimation, setShowAnimation] = useState(false);
   const [payment, setPayment] = useState({ orderId: "df", paymentId: null });
@@ -117,16 +116,13 @@ useEffect(() => {
   };
 }, [user, mode]);
 
-  const eraseCart = async () => {
+  // Takes what was just ordered out of the cart. "Buy now" orders never came from it.
+  const clearOrderedFromCart = async () => {
+    if (mode === "buy-now") return;
     try {
-      const cartCollectionRef = collection(db, `users/${user.uid}/cart`);
-      const querySnapshot = await getDocs(cartCollectionRef);
-
-      const deletePromises = querySnapshot.docs.map((docSnap) =>
-        deleteDoc(doc(db, `users/${user.uid}/cart`, docSnap.id))
+      await Promise.all(
+        orderDetails.map((item) => deleteDoc(doc(db, `users/${user.uid}/cart`, item.id)))
       );
-
-      await Promise.all(deletePromises);
     } catch (err) {
       console.error(err);
     }
@@ -253,7 +249,6 @@ useEffect(() => {
     }
     setLoading(true); // 🔥 Show spinner
 
-    const userRef = doc(db, "users", user.uid);
     const productsToSend = orderDetails.map((item) => ({
       productId: item.productId,
       quantity: item.quantity || 1,
@@ -276,20 +271,28 @@ useEffect(() => {
       shipping,
       totalAmount: subtotal - discount + shipping,
       razorpayOrderId: null,
-      paymentStatus: "Pending",
+      paymentStatus: paymentMethod === "cod" ? "Pending (COD)" : "Pending",
       status: "Order Requested",
       createdAt: serverTimestamp(),
     };
 
-    // 3. Save to global orders
-    const orderDocRef = await addDoc(collection(db, "orders"), fullOrder);
+    // 3. Save the order and the user's reference to it together, so neither exists alone
+    const orderDocRef = doc(collection(db, "orders"));
     const orderId = orderDocRef.id;
-
-    // 4. Save reference under user's orders
-    await addDoc(collection(db, `users/${user.uid}/orders`), {
-      docRef: orderDocRef,
-      date: serverTimestamp(),
-    });
+    try {
+      const batch = writeBatch(db);
+      batch.set(orderDocRef, fullOrder);
+      batch.set(doc(collection(db, `users/${user.uid}/orders`)), {
+        docRef: orderDocRef,
+        date: serverTimestamp(),
+      });
+      await batch.commit();
+    } catch (error) {
+      console.error("Error placing order: ", error);
+      setLoading(false);
+      toast.error("Your order was not placed. Please try again.");
+      return;
+    }
 
     if (paymentMethod === "online") {
       // 💳 Razorpay path
@@ -316,6 +319,7 @@ useEffect(() => {
           });
 
           setShowAnimation(true);
+          clearOrderedFromCart();
           console.log("Payment successful:", response);
           await updateDoc(doc(db, "orders", orderId), {
             paymentStatus: "Paid",
@@ -384,83 +388,14 @@ useEffect(() => {
       const razor = new window.Razorpay(options);
       razor.open();
     } else {
-      // 🧾 COD path
-      try {
-        for (const item of orderDetails) {
-          const totalAmount = (item.price || 0) - discount + shipping;
-
-          const orderData = {
-            ...item,
-            phone: form.phone,
-            address: {
-              street: form.street,
-              pincode: form.pincode,
-              state: form.state,
-              city: form.city,
-            },
-            notes: form.notes,
-            status: "Order Requested",
-            date: serverTimestamp(),
-            totalAmount,
-            user: userRef,
-            paymentStatus: "Pending (COD)",
-          };
-
-          const orderDocRef = await addDoc(collection(db, "orders"), orderData);
-          await addDoc(collection(db, `users/${user.uid}/orders`), {
-            docRef: orderDocRef,
-            date: serverTimestamp(),
-          });
-        }
-        console.log(orderDocRef.id);
-        console.log(orderDocRef);
-
-        if (removeCart) {
-          eraseCart();
-        }
-        setLoading(false);
-
-        setShowAnimation(true);
-        setPayment({ orderId: orderDocRef.id });
-        setTimeout(() => {
-          navigate("/orders", {
-            state: {
-              orderId: orderId,
-            },
-          });
-        }, 10000); // 8 second delay
-
-        // alert("COD order placed successfully!");
-      } catch (error) {
-        setLoading(false);
-
-        console.error("Error placing COD order: ", error);
-        toast.custom(
-          (t) => (
-            <div
-              className="toaster bg-error text-white px-5 py-2  shadow-sm d-flex justify-content-between align-items-center "
-              style={{
-                fontFamily: "Jost Variable",
-                fontSize: "12px",
-                width: "",
-              }}
-            >
-              <span className="text-center">
-                Error in Placing the order. Please try again.
-              </span>
-
-              <button
-                className="btn btn-sm btn-light ms-3"
-                onClick={() => toast.dismiss(t.id)}
-                style={{ fontSize: "12px" }}
-              >
-                Close
-              </button>
-            </div>
-          ),
-          { duration: 3000 }
-        );
-      }
+      // 🧾 COD path: the order above is the only one
+      clearOrderedFromCart();
+      setLoading(false);
+      setPayment({ orderId });
+      setShowAnimation(true);
+      setTimeout(() => {
+        router.push("/orders");
+      }, 10000); // 10 second delay
     }
   };
 
@@ -719,12 +654,12 @@ useEffect(() => {
             }}
           >
             <img
-              src={gif} // ✅ Replace with your gif path
+              src={gif.src}
               alt="Success"
               style={{ width: "", marginBottom: "20px" }}
             />
 
-            <h2>Payment Successful!</h2>
+            <h2>{paymentMethod === "cod" ? "Order placed" : "Payment successful"}</h2>
             <div className="">
               <h4 className="d-inline">Order Id:</h4>
               <p className="d-inline"> {payment.orderId}</p> <br />
@@ -742,7 +677,7 @@ useEffect(() => {
                   tele-verification.
                 </>
               )}
-              <p className="">Your order has been placed. Redirecting...</p>
+              <p className="">{paymentMethod === "cod" ? "Taking you to your orders..." : "Your order has been placed. Redirecting..."}</p>
             </div>
           </div>
         </div>
