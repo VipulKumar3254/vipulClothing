@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" role="img" aria-label="Raw Selvedge Denim Jacket">
+<defs>
+<linearGradient id="gsamplejackets01" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".16"/></linearGradient>
+</defs>
+<rect width="600" height="800" fill="#f1ede4"/>
+<ellipse cx="300" cy="738" rx="190" ry="16" fill="#000" opacity=".08"/>
+<path d="M220 130 L150 160 L70 520 L130 542 L190 330 L190 692 L410 692 L410 330 L470 542 L530 520 L450 160 L380 130 L300 178 Z" fill="#2f4068" stroke="#1a2339" stroke-width="3" stroke-linejoin="round"/>
+<path d="M220 130 L150 160 L70 520 L130 542 L190 330 L190 692 L410 692 L410 330 L470 542 L530 520 L450 160 L380 130 L300 178 Z" fill="url(#gsamplejackets01)"/>
+<path d="M220 130 L300 195 L380 130 L365 104 Q300 136 235 104 Z" fill="#1a2339" opacity=".4" stroke="#1a2339" stroke-width="2.5"/><path d="M300 195 L300 692" stroke="#1a2339" stroke-width="3" opacity=".6" stroke-dasharray="3 6"/><path d="M215 520 L268 520 M385 520 L332 520" stroke="#1a2339" stroke-width="4" opacity=".5"/><path d="M76 492 L136 514 M524 492 L464 514 M190 672 L410 672" stroke="#1a2339" stroke-width="2.5" opacity=".4" fill="none"/>
+<path d="M220 130 L150 160 L70 520 L130 542 L190 330 L190 692 L410 692 L410 330 L470 542 L530 520 L450 160 L380 130 L300 178 Z" fill="none" stroke="#5d6a89" stroke-width="1.5" opacity=".35" transform="translate(2 2)"/>
+</svg>
