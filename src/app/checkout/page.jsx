@@ -334,109 +334,122 @@ const Checkout = () => {
       <form className="co-inner" onSubmit={handlePlaceOrder} noValidate>
         <h1>Checkout</h1>
 
-        <div className="co-main">
-          <section className="co-card" aria-labelledby="co-delivery">
-            <h2 id="co-delivery">Delivery details</h2>
-            <div className="co-field">
-              <label htmlFor="co-phone">Mobile number</label>
-              <div className="co-prefixed">
-                <span aria-hidden="true">+91</span>
-                <input type="tel" inputMode="numeric" autoComplete="tel-national" {...field("phone")} />
-              </div>
-              {errors.phone ? error("phone") : <p className="co-hint">We call this number to confirm your order</p>}
+        <section className="co-card" aria-labelledby="co-delivery">
+          <h2 id="co-delivery">Delivery details</h2>
+          <div className="co-field">
+            <label htmlFor="co-phone">Mobile number</label>
+            <div className="co-prefixed">
+              <span aria-hidden="true">+91</span>
+              <input type="tel" inputMode="numeric" autoComplete="tel-national" {...field("phone")} />
             </div>
+            {errors.phone ? error("phone") : <p className="co-hint">We call this number to confirm your order</p>}
+          </div>
+          <div className="co-field">
+            <label htmlFor="co-street">Street address</label>
+            <input type="text" autoComplete="street-address" {...field("street")} />
+            {error("street")}
+          </div>
+          <div className="co-row">
             <div className="co-field">
-              <label htmlFor="co-street">Street address</label>
-              <input type="text" autoComplete="street-address" {...field("street")} />
-              {error("street")}
-            </div>
-            <div className="co-row">
-              <div className="co-field">
-                <label htmlFor="co-pincode">Pincode</label>
-                <input type="text" inputMode="numeric" autoComplete="postal-code" {...field("pincode")} />
-                {error("pincode")}
-              </div>
-              <div className="co-field">
-                <label htmlFor="co-city">City</label>
-                <input type="text" autoComplete="address-level2" {...field("city")} />
-                {error("city")}
-              </div>
-              <div className="co-field">
-                <label htmlFor="co-state">State</label>
-                <select autoComplete="address-level1" {...field("state")}>
-                  <option value="">Select state</option>
-                  {STATES.map((name) => <option key={name} value={name}>{name}</option>)}
-                </select>
-                {error("state")}
-              </div>
+              <label htmlFor="co-pincode">Pincode</label>
+              <input type="text" inputMode="numeric" autoComplete="postal-code" {...field("pincode")} />
+              {error("pincode")}
             </div>
             <div className="co-field">
-              <label htmlFor="co-notes">Order notes <em>optional</em></label>
-              <textarea rows={3} {...field("notes")} />
+              <label htmlFor="co-city">City</label>
+              <input type="text" autoComplete="address-level2" {...field("city")} />
+              {error("city")}
             </div>
-          </section>
+            <div className="co-field">
+              <label htmlFor="co-state">State</label>
+              <select autoComplete="address-level1" {...field("state")}>
+                <option value="">Select state</option>
+                {STATES.map((name) => <option key={name} value={name}>{name}</option>)}
+              </select>
+              {error("state")}
+            </div>
+          </div>
+          <div className="co-field">
+            <label htmlFor="co-notes">Order notes <em>optional</em></label>
+            <textarea rows={3} {...field("notes")} />
+          </div>
+        </section>
 
+        <div className="co-side">
           <fieldset className="co-card co-pay">
-            <legend>Payment</legend>
-            {[
-              ["online", "Pay online", "UPI, card or netbanking"],
-              ["cod", "Cash on delivery", "Pay when it arrives, after we call to confirm"],
-            ].map(([value, title, text]) => (
-              <label key={value} className="co-method">
-                <input type="radio" name="paymentMethod" value={value} checked={paymentMethod === value} onChange={() => setPaymentMethod(value)} />
-                <span><b>{title}</b><small>{text}</small></span>
-              </label>
-            ))}
-          </fieldset>
-        </div>
-
-        <aside className="co-card co-summary" aria-labelledby="co-summary">
-          <h2 id="co-summary">Order summary</h2>
-          <ul>
-            {items.map((item, index) => {
-              const photo = photoOf(item.photo);
-              return (
-                <li key={item.id || index}>
-                  {photo ? <img src={photo} alt="" width="56" height="70" /> : <span className="co-noimg" aria-hidden="true"><i className="bi bi-image" /></span>}
-                  <div>
-                    <b>{item.title}</b>
-                    <span>{[item.color, item.size && `Size ${item.size}`, `Qty ${quantityOf(item)}`].filter(Boolean).join(" · ")}</span>
-                  </div>
-                  <p>{rupees((Number(item.price) || 0) * quantityOf(item))}</p>
-                </li>
-              );
-            })}
-          </ul>
-
-          <div className="co-coupon">
-            <label htmlFor="co-coupon">Coupon code</label>
-            <div>
-              <input type="text" autoCapitalize="characters" disabled={couponApplied} {...field("coupon")} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); applyCoupon(); } }} />
-              <button type="button" onClick={applyCoupon} disabled={couponApplied || !form.coupon.trim()}>{couponApplied ? "Applied" : "Apply"}</button>
+            <legend>Payment <span className="co-brand" aria-hidden="true">Kumar Fashion Store</span></legend>
+            <div className="co-methods">
+              {[
+                ["online", "UPI, card or netbanking", <>
+                  <span className="co-sr">Pay online</span>
+                  {["bi-qr-code", "bi-credit-card-fill", "bi-bank"].map((icon) => (
+                    <span key={icon} className="co-tile" aria-hidden="true"><i className={`bi ${icon}`} /></span>
+                  ))}
+                </>],
+                ["cod", "Pay when it arrives, after we call to confirm", <>
+                  <i className="bi bi-cash-stack" aria-hidden="true" />
+                  <b>Cash on delivery</b>
+                </>],
+              ].map(([value, text, head]) => (
+                <label key={value} className="co-method">
+                  <input type="radio" name="paymentMethod" value={value} checked={paymentMethod === value} onChange={() => setPaymentMethod(value)} />
+                  <span>
+                    <span className="co-method-head">{head}</span>
+                    <small>{text}</small>
+                  </span>
+                </label>
+              ))}
             </div>
-            {couponError && <p className="co-error" role="alert">{couponError}</p>}
-          </div>
+          </fieldset>
 
-          <dl className="co-totals">
-            <div><dt>Subtotal</dt><dd>{rupees(subtotal)}</dd></div>
-            {couponApplied && <div className="is-saving"><dt>Coupon discount</dt><dd>−{rupees(discount)}</dd></div>}
-            <div><dt>Shipping</dt><dd>{shipping === 0 ? "Free" : rupees(shipping)}</dd></div>
-            <div className="is-total"><dt>Total</dt><dd>{rupees(total)}</dd></div>
-          </dl>
-          {shipping > 0 && <p className="co-hint">Shipping is free on orders above {rupees(FREE_SHIPPING_ABOVE)}</p>}
+          <aside className="co-card co-summary" aria-labelledby="co-summary">
+            <h2 id="co-summary">Order summary</h2>
+            <ul>
+              {items.map((item, index) => {
+                const photo = photoOf(item.photo);
+                return (
+                  <li key={item.id || index}>
+                    {photo ? <img src={photo} alt="" width="56" height="70" /> : <span className="co-noimg" aria-hidden="true"><i className="bi bi-image" /></span>}
+                    <div>
+                      <b>{item.title}</b>
+                      <span>{[item.color, item.size && `Size ${item.size}`, `Qty ${quantityOf(item)}`].filter(Boolean).join(" · ")}</span>
+                    </div>
+                    <p>{rupees((Number(item.price) || 0) * quantityOf(item))}</p>
+                  </li>
+                );
+              })}
+            </ul>
 
-          <div className="co-terms">
-            <label>
-              <input id="co-agreed" type="checkbox" checked={agreed} onChange={(e) => { setAgreed(e.target.checked); setErrors((prev) => ({ ...prev, agreed: "" })); }} />
-              <span>I agree with the <Link href="/termsConditions" target="_blank">terms and conditions</Link></span>
-            </label>
-            {error("agreed")}
-          </div>
+            <div className="co-coupon">
+              <label htmlFor="co-coupon">Coupon code</label>
+              <div>
+                <input type="text" autoCapitalize="characters" disabled={couponApplied} {...field("coupon")} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); applyCoupon(); } }} />
+                <button type="button" onClick={applyCoupon} disabled={couponApplied || !form.coupon.trim()}>{couponApplied ? "Applied" : "Apply"}</button>
+              </div>
+              {couponError && <p className="co-error" role="alert">{couponError}</p>}
+            </div>
 
-          <button type="submit" className="co-primary" disabled={placing}>
-            {placing ? "Placing order…" : paymentMethod === "cod" ? "Place order" : "Continue to payment"}
-          </button>
-        </aside>
+            <dl className="co-totals">
+              <div><dt>Subtotal</dt><dd>{rupees(subtotal)}</dd></div>
+              {couponApplied && <div className="is-saving"><dt>Coupon discount</dt><dd>−{rupees(discount)}</dd></div>}
+              <div><dt>Shipping</dt><dd>{shipping === 0 ? "Free" : rupees(shipping)}</dd></div>
+              <div className="is-total"><dt>Total</dt><dd>{rupees(total)}</dd></div>
+            </dl>
+            {shipping > 0 && <p className="co-hint">Shipping is free on orders above {rupees(FREE_SHIPPING_ABOVE)}</p>}
+
+            <div className="co-terms">
+              <label>
+                <input id="co-agreed" type="checkbox" checked={agreed} onChange={(e) => { setAgreed(e.target.checked); setErrors((prev) => ({ ...prev, agreed: "" })); }} />
+                <span>I agree with the <Link href="/termsConditions" target="_blank">terms and conditions</Link></span>
+              </label>
+              {error("agreed")}
+            </div>
+
+            <button type="submit" className="co-primary" disabled={placing}>
+              {placing ? "Placing order…" : paymentMethod === "cod" ? "Place order" : "Continue to payment"}
+            </button>
+          </aside>
+        </div>
       </form>
     </div>
   );
