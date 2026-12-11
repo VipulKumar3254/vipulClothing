@@ -1,51 +1,46 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import Spinner from "react-bootstrap/Spinner";
-import "@fontsource-variable/jost";
-import "bootstrap-icons/font/bootstrap-icons.css";
-
 import { useRouter } from "next/navigation";
 import { getAuth, onAuthStateChanged, signOut } from "firebase/auth";
 import { doc, getDoc } from "firebase/firestore";
+import toast from "react-hot-toast";
 
 import { db } from "@/firebaseConfig";
-
 import Cart from "@/components/basic/cart";
 import "@/styles/profile.css";
 
-const tempProfileImg =
-  "https://cdn.pixabay.com/photo/2015/10/05/22/37/blank-profile-picture-973460_1280.png";
+/** "+918307949189" reads as "+91 83079 49189". Anything else is shown as saved. */
+const formatPhone = (phone = "") => {
+  const digits = phone.replace(/\D/g, "");
+  const local = digits.length === 12 && digits.startsWith("91") ? digits.slice(2) : digits.length === 10 ? digits : "";
+  return local ? `+91 ${local.slice(0, 5)} ${local.slice(5)}` : phone;
+};
 
 export default function Profile() {
   const [user, setUser] = useState(null);
-  const [profilePhotoUrl, setProfilePhotoUrl] = useState("");
   const [loading, setLoading] = useState(true);
-  const [showCart, setShowCart] = useState(true);
-
+  const [photoFailed, setPhotoFailed] = useState(false);
   const cartReference = useRef(null);
   const router = useRouter();
 
   useEffect(() => {
     const auth = getAuth();
     const unsub = onAuthStateChanged(auth, async (firebaseUser) => {
-      if (firebaseUser) {
-        try {
-          const userRef = doc(db, "users", firebaseUser.uid);
-          const userSnap = await getDoc(userRef);
-          if (userSnap.exists()) {
-            setUser(userSnap.data());
-            setProfilePhotoUrl(userSnap.data().profilePhotoUrl || "");
-          } else {
-            console.error("User doc not found");
-          }
-        } catch (e) {
-          console.error("Error fetching user:", e);
-        }
-      } else {
+      if (!firebaseUser) {
         setUser(null);
         router.push("/login");
+        return;
+      }
+      // What sign-in already knows, used when there is no saved profile to read.
+      const basic = { name: firebaseUser.displayName || "", email: firebaseUser.email || "", phone: firebaseUser.phoneNumber || "", profilePhotoUrl: firebaseUser.photoURL || "" };
+      try {
+        const snap = await getDoc(doc(db, "users", firebaseUser.uid));
+        setUser(snap.exists() ? snap.data() : basic);
+      } catch (error) {
+        console.error("Error fetching user:", error);
+        setUser(basic);
       }
       setLoading(false);
     });
@@ -54,146 +49,81 @@ export default function Profile() {
   }, [router]);
 
   const logout = async () => {
-    const auth = getAuth();
     try {
-      await signOut(auth);
-      router.refresh();
-    } catch (err) {
-      console.error(err);
+      await signOut(getAuth());
+    } catch (error) {
+      console.error(error);
+      toast.error("Could not log out. Try again.");
     }
   };
 
-  const toggleCart = () => {
-    if (cartReference.current) {
-      cartReference.current.classList.toggle("slide-in");
-    }
-  };
+  const toggleCart = () => cartReference.current?.classList.toggle("slide-in");
 
-  if (loading) {
-    return (
-      <div className="d-flex justify-content-center align-items-center" style={{ minHeight: "400px" }}>
-        <Spinner animation="border" variant="primary" />
-      </div>
-    );
+  if (loading || !user) {
+    return <div className="prf prf-loading" role="status">Loading your account</div>;
   }
 
-  if (!user) {
-    return (
-      <div style={{ minHeight: "400px" }}>
-        <p className="text-center fs-5">Please login to continue</p>
-      </div>
-    );
-  }
+  const name = user.name || user.username || "Your account";
+  const address = [user.address, user.pincode].filter(Boolean).join(", ");
+  const details = [
+    { icon: "bi-telephone", label: "Mobile", value: formatPhone(user.phone) },
+    { icon: "bi-envelope", label: "Email", value: user.email },
+    { icon: "bi-geo-alt", label: "Address", value: address },
+  ];
+  const links = [
+    { icon: "bi-box-seam", title: "Orders", text: "See what you bought and its status", href: "/orders" },
+    { icon: "bi-heart", title: "Wishlist", text: "Items you saved for later", href: "/wishList" },
+    { icon: "bi-bag", title: "Cart", text: "Items waiting for checkout", onClick: toggleCart },
+    { icon: "bi-chat-left-text", title: "Contact us", text: "Call, email or message the shop", href: "/contact" },
+  ];
 
   return (
-    <div className="store-account-page store-profile-page" style={{ fontFamily: "Jost Variable" }}>
-      {/* Mobile profile image */}
-      <div className="col-md-12 text-center d-md-none mt-1 bg-dark">
-        <div className="profile-img-wrapper mx-auto">
-          <div className="profile-ring-wrapper mx-auto py-2">
-            <img
-              className="profile-image"
-              src={profilePhotoUrl || tempProfileImg}
-              alt="profile"
-            />
+    <div className="prf">
+      <div className="prf-inner">
+        <header className="prf-head">
+          {user.profilePhotoUrl && !photoFailed
+            ? <img className="prf-avatar" src={user.profilePhotoUrl} alt="" onError={() => setPhotoFailed(true)} />
+            : <span className="prf-avatar" aria-hidden="true">{name.trim().charAt(0).toUpperCase()}</span>}
+          <div>
+            <h1>{name}</h1>
           </div>
-        </div>
-        <h4 className="text-white text-top m-0 fs-4 fw-normal">Hi, {user?.name ?? "there"}</h4>
-      </div>
+        </header>
 
-      <div className="container mt-3">
-        <div className="row justify-content-center">
-          {/* Orders */}
-          <div className="col-lg-3 col-md-6 col-12 card-profile-section m-2 text-center">
-            <div className="row align-items-center justify-content-start">
-              <div className="col-2 text-center">
-                <i className="bi bi-box-seam fs-4 fs-md-1"></i>
-              </div>
-              <Link
-                href="/orders"
-                className="col-10 text-decoration-none text-black fs-4 d-flex align-items-center justify-content-between"
-              >
-                <span>Orders</span>
-                <i className="bi bi-chevron-right fs-6 d-md-none"></i>
-              </Link>
-            </div>
-            <p className="d-none d-md-block">Track, return, or buy something else</p>
-          </div>
+        <div className="prf-grid">
+          <nav className="prf-links" aria-label="Your account">
+            {links.map(({ icon, title, text, href, onClick }) => {
+              const body = (
+                <>
+                  <i className={`bi ${icon}`} aria-hidden="true" />
+                  <span><b>{title}</b><small>{text}</small></span>
+                  <i className="bi bi-arrow-right prf-arrow" aria-hidden="true" />
+                </>
+              );
+              return href
+                ? <Link key={title} href={href} className="prf-link">{body}</Link>
+                : <button key={title} type="button" className="prf-link" onClick={onClick}>{body}</button>;
+            })}
+          </nav>
 
-          {/* Wishlist */}
-          <div className="col-lg-3 col-md-6 col-12 card-profile-section m-2 text-center">
-            <div className="row align-items-center justify-content-start">
-              <div className="col-2 text-center">
-                <i className="bi bi-heart fs-4 fs-md-1"></i>
-              </div>
-              <Link
-                href="/wishList"
-                className="col-10 text-decoration-none text-black fs-4 d-flex align-items-center justify-content-between"
-              >
-                <span>WishList</span>
-                <i className="bi bi-chevron-right fs-6 d-md-none"></i>
-              </Link>
-            </div>
-            <p className="d-none d-md-block">Save items for later for convenience</p>
-          </div>
-
-          {/* Contact */}
-          <div className="col-lg-3 col-md-6 col-12 card-profile-section m-2 text-center">
-            <div className="row align-items-center justify-content-start">
-              <div className="col-2 text-center">
-                <i className="bi bi-envelope fs-4 fs-md-1 d-md-none"></i>
-              </div>
-              <Link
-                href="/contact"
-                className="col-10 text-decoration-none text-black fs-4 d-flex align-items-center justify-content-between"
-              >
-                <span>Contact Us</span>
-                <i className="bi bi-chevron-right fs-6 d-md-none"></i>
-              </Link>
-            </div>
-            <p className="d-none d-md-block">Need help? Don&apos;t worry, we are here</p>
-          </div>
-
-          {/* Cart */}
-          <div
-            className="col-lg-3 col-md-6 col-12 card-profile-section m-2 text-center"
-            onClick={toggleCart}
-          >
-            <div className="row align-items-center justify-content-start">
-              <div className="col-2 text-center">
-                <i className="bi bi-cart fs-4 fs-md-1"></i>
-              </div>
-              <span className="col-10 text-black fs-4 d-flex align-items-center justify-content-between">
-                <span>Cart</span>
-                <i className="bi bi-chevron-right fs-6 d-md-none"></i>
-              </span>
-            </div>
-            <p className="d-none d-md-block">Come on! Order, we are waiting</p>
-          </div>
-
-          {/* Logout */}
-          <div
-            className="col-lg-3 col-md-6 col-12 card-profile-section m-2 text-center"
-            onClick={logout}
-            role="button"
-          >
-            <div className="row align-items-center justify-content-start">
-              <div className="col-2 text-center">
-                <i className="bi bi-box-arrow-right fs-4 fs-md-1"></i>
-              </div>
-              <span className="col-10 text-black fs-4 d-flex align-items-center justify-content-between">
-                <span>Log Out</span>
-                <i className="bi bi-chevron-right fs-6 d-md-none"></i>
-              </span>
-            </div>
-            <p className="d-none d-md-block">See you soon, have a nice day</p>
-          </div>
+          <aside className="prf-card" aria-labelledby="prf-details-title">
+            <h2 id="prf-details-title">Your details</h2>
+            <dl>
+              {details.map(({ icon, label, value }) => (
+                <div key={label}>
+                  <dt><i className={`bi ${icon}`} aria-hidden="true" />{label}</dt>
+                  <dd className={value ? undefined : "is-empty"}>{value || "Not added"}</dd>
+                </div>
+              ))}
+            </dl>
+            <button type="button" className="prf-logout" onClick={logout}>
+              <i className="bi bi-box-arrow-right" aria-hidden="true" />Log out
+            </button>
+          </aside>
         </div>
       </div>
 
-      {/* Slide-in cart */}
       <div ref={cartReference} className="cart-container">
-        {showCart && <Cart toggleCart={toggleCart} />}
+        <Cart toggleCart={toggleCart} />
       </div>
     </div>
   );

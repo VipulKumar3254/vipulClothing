@@ -11,8 +11,10 @@ import {
   updateDoc,
 } from "firebase/firestore";
 import { db } from "@/firebaseConfig";
-import { Toaster, toast } from "react-hot-toast";
-import "@fontsource-variable/jost";
+import { toast } from "react-hot-toast";
+import OrdersEmpty from "./OrdersEmpty";
+import OrdersHelp from "./OrdersHelp";
+import OrderList from "./OrderList";
 
 
 
@@ -20,6 +22,7 @@ function UserOrders() {
   const [user, setUser] = useState(null);
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
 
   useEffect(() => {
     const auth = getAuth();
@@ -38,6 +41,7 @@ function UserOrders() {
   const fetchOrders = async (user) => {
     if (!user) return;
     setLoading(true);
+    setFailed(false);
 
     try {
       const ordersQuery = query(
@@ -50,15 +54,16 @@ function UserOrders() {
         const orderData = order.data();
         const orderRef = orderData.docRef;
         const orderSnap = await getDoc(orderRef);
-        return { orderId: orderSnap.id, ...orderSnap.data() };
+        // A reference can outlive its order, so those are dropped below.
+        return orderSnap.exists() ? { orderId: orderSnap.id, ...orderSnap.data() } : null;
       });
 
-      const tempOrders = await Promise.all(ordersPromises);
-      console.log(tempOrders);
+      const tempOrders = (await Promise.all(ordersPromises)).filter(Boolean);
       // tempOrders.sort((a, b) => b.date - a.date);
       setOrders(tempOrders);
     } catch (error) {
       console.error("Error fetching orders:", error);
+      setFailed(true);
     }
 
     setLoading(false);
@@ -98,124 +103,21 @@ function UserOrders() {
 
   return (
     <>
-      <div
-        className={`store-account-page store-orders-page`}
-        style={{ minHeight: "500px" , fontFamily:"Jost Variable" }}
-      >
-        <Toaster position="bottom-left" />
-
+      <div className="ord-wrap">
         {loading ? (
-          <div className="row">
-            {[...Array(4)].map((_, index) => (
-              <div className="col-12 col-md-6 col-lg-3 mb-3" key={index}>
-                <div className="card shadow-sm h-100 placeholder-glow">
-                  <div
-                    className="text-center p-3"
-                    style={{ background: "#f8f6f9", height: "150px" }}
-                  >
-                    <div className="placeholder w-75 h-100 mx-auto rounded"></div>
-                  </div>
-                  <div className="card-body">
-                    <h5 className="card-title placeholder col-6"></h5>
-                    <p className="placeholder col-4 mb-2"></p>
-                    <p className="placeholder col-3 mb-2"></p>
-                    <p className="placeholder col-6 mb-2"></p>
-                    <p className="placeholder col-5 mb-2"></p>
-                  </div>
-                  <div className="card-footer bg-white text-center">
-                    <div className="btn placeholder col-8"></div>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
+          <p className="ord-loading" role="status">Loading your orders</p>
+        ) : !user ? (
+          <OrdersEmpty kind="signedOut" />
+        ) : failed ? (
+          <OrdersEmpty kind="failed" onRetry={() => fetchOrders(user)} />
+        ) : orders.length === 0 ? (
+          <OrdersEmpty kind="none" />
         ) : (
-          orders.map((order, index) => (
-            <div key={index} className="card mb-4 shadow-sm p-3">
-              <h5 className="mb-3">
-                Order ID:{" "}
-                <span className="text-primary">{order.orderId}</span>
-              </h5>
-
-              <div>
-                <strong>Status:</strong> {order.status}
-              </div>
-              <div>
-                <strong>Payment Status:</strong> {order.paymentStatus}
-              </div>
-
-              <div className="mt-3">
-                <div className="row">
-                  {order.products.map((prod, idx) => (
-                    <div key={idx} className="col-md-4 col-sm-6 mb-3">
-                      <div className="border rounded p-2 h-100 d-flex">
-                        <img
-                          src={prod.photo[0]}
-                          alt={prod.title}
-                          className="img-fluid mb-2"
-                          style={{
-                            height: "150px",
-                            objectFit: "cover",
-                            borderRadius: "8px",
-                          }}
-                        />
-                        <div className="ms-3">
-                          <strong>{prod.title}</strong>
-                          <div>Size: {prod.size}</div>
-                          <div>₹{prod.price}</div>
-                        </div>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              <div className="mt-2">
-                <strong>Subtotal:</strong> ₹{order.subtotal}
-                <br />
-                <strong>Shipping:</strong> ₹{order.shipping}
-                <br />
-                <strong>Discount:</strong> ₹{order.discount}
-                <br />
-                <strong>Total Amount:</strong>{" "}
-                <span className="text-success fw-bold">
-                  ₹{order.totalAmount}
-                </span>
-              </div>
-
-              <div className="mt-2 text-muted">
-                <small>
-                  Ordered At:{" "}
-                  {new Date(order.createdAt.seconds * 1000).toLocaleString()}
-                </small>
-              </div>
-            </div>
-          ))
+          <OrderList orders={orders} />
         )}
       </div>
 
-      <div style={{ marginTop: "200px" }}>
-        <div>
-          <h1 className="text-center">Important Information</h1>
-        </div>
-        <div className="mt-4 text-center">
-          <p>
-            If you need any help with your order, our support team is here for
-            you.
-          </p>
-          <p>
-            Contact us at{" "}
-            <a href="mailto:vipulkumar3254@gmail.com">
-              vipulkumar3254@gmail.com
-            </a>{" "}
-            or call +918307949189.
-          </p>
-          <p>
-            We’re happy to assist with order status, cancellations, or any other
-            queries.
-          </p>
-        </div>
-      </div>
+      <OrdersHelp />
     </>
   );
 }

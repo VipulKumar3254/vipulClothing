@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" role="img" aria-label="Stretch Comfort Jeans">
+<defs>
+<linearGradient id="gsamplejeans10" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".16"/></linearGradient>
+</defs>
+<rect width="600" height="800" fill="#f1ede4"/>
+<ellipse cx="300" cy="738" rx="190" ry="16" fill="#000" opacity=".08"/>
+<path d="M190 120 L410 120 L428 712 L318 712 L300 335 L282 712 L172 712 Z" fill="#2c405c" stroke="#182333" stroke-width="3" stroke-linejoin="round"/>
+<path d="M190 120 L410 120 L428 712 L318 712 L300 335 L282 712 L172 712 Z" fill="url(#gsamplejeans10)"/>
+<path d="M190 120 L410 120 L410 168 L190 168 Z" fill="#182333" opacity=".25" stroke="#182333" stroke-width="2.5"/><path d="M215 108 v70 M300 108 v70 M385 108 v70" stroke="#182333" stroke-width="9" opacity=".35"/><path d="M300 168 L300 335 M300 168 Q342 195 336 262" stroke="#182333" stroke-width="2.5" opacity=".55" fill="none" stroke-dasharray="7 5"/><path d="M196 170 Q214 255 262 268 M404 170 Q386 255 338 268" stroke="#182333" stroke-width="2.5" opacity=".5" fill="none" stroke-dasharray="7 5"/><path d="M176 692 L284 692 M316 692 L424 692" stroke="#182333" stroke-width="2.5" opacity=".45" fill="none" stroke-dasharray="7 5"/>
+<path d="M190 120 L410 120 L428 712 L318 712 L300 335 L282 712 L172 712 Z" fill="none" stroke="#5a6a80" stroke-width="1.5" opacity=".35" transform="translate(2 2)"/>
+</svg>

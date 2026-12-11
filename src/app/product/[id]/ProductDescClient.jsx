@@ -128,7 +128,7 @@ export default function ProductDescClient({ product }) {
               <div className="pdp-swatches">
                 {colors.map((color, index) => (
                   <button key={`${color}-${index}`} type="button" aria-pressed={purchase.color === color} onClick={() => setColor(color, index)}>
-                    <i style={{ background: colorValues[String(color).toLowerCase()] || "#c8c8c0" }} />{color}
+                    <i style={{ background: product.colorHex?.[color] || colorValues[String(color).toLowerCase()] || "#c8c8c0" }} />{color}
                   </button>
                 ))}
               </div>

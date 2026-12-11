@@ -9,5 +9,17 @@
     "frameworksBackend": {
       "region": "us-central1"
     }
-  }
+  },
+  "functions": [
+    {
+      "source": "payment-functions",
+      "codebase": "payments",
+      "ignore": [
+        "node_modules",
+        ".git",
+        "*.log",
+        "*.test.js"
+      ]
+    }
+  ]
 }

@@ -155,7 +155,7 @@ export default function AllDeals() {
                     style={{ fontSize: "12px" }}
                   >
                     <span className="badge bg-success text-start">Free delivery</span>{" "}
-                    on ₹599+
+                    above ₹999
                   </p>
                   <div className="mt-2">
                     <p
