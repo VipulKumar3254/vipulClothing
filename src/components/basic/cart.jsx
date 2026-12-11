@@ -1,180 +1,148 @@
 "use client";
-import DeleteIcon from "@mui/icons-material/Delete";
-import React, { useEffect, useState } from "react";
-import "@fontsource-variable/jost";
-import "@/styles/cart.css";
-import { Accordion, CardGroup } from "react-bootstrap";
-import { addDoc, collection, deleteDoc, doc, onSnapshot, setDoc } from "firebase/firestore";
-import { db } from "@/firebaseConfig";
-import { getAuth, onAuthStateChanged } from "firebase/auth";
+import { useEffect, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { collection, deleteDoc, doc, onSnapshot, setDoc } from "firebase/firestore";
+import { getAuth, onAuthStateChanged } from "firebase/auth";
 import { toast } from "react-hot-toast";
+import { db } from "@/firebaseConfig";
+import "@/styles/cart.css";
+
+const rupees = (value) => `₹${new Intl.NumberFormat("en-IN", { maximumFractionDigits: 2 }).format(Number(value) || 0)}`;
+const quantityOf = (item) => Number(item.quantity) || 1;
+const photoOf = (photo) => {
+  const first = Array.isArray(photo) ? photo[0] : photo;
+  return typeof first === "string" ? first : first?.url || "";
+};
+
 function Cart({ toggleCart }) {
-  const [cart, setCart] = useState([]);
-  const [totalPrice, setTotalPrice] = useState(0);
-  const [user, setUser] = useState({});
+  const [user, setUser] = useState(undefined); // undefined until sign-in state is known
+  const [cart, setCart] = useState(null); // null until the first read
+  const [failed, setFailed] = useState(false);
   const router = useRouter();
+
+  useEffect(() => onAuthStateChanged(getAuth(), (current) => setUser(current || null)), []);
+
   useEffect(() => {
-    const auth = getAuth();
-    onAuthStateChanged(auth, (user) => {
-      if (user) {
-        setUser(user);
-      } else {
-        setUser(null);
-        console.log("user not logged in ");
-      }
-    });
-  }, []);
-  useEffect(() => {
-    if (user) {
-      const cartCollectionRef = collection(db, `users/${user.uid}/cart`);
-      const unsubscribe = onSnapshot(cartCollectionRef, (snapshot) => {
-        const cartList = snapshot.docs.map((doc) => ({
-          orderId: doc.id,
-          ...doc.data(),
-        }));
-        setCart(cartList);
-        let total = cartList.reduce((acc, item) => {
-          return acc + parseInt(item.price, 10) * (Number(item.quantity) || 1);
-        }, 0);
-        setTotalPrice(total);
-      });
-      return () => {
-        unsubscribe();
-      };
-    }
+    setCart(null);
+    setFailed(false);
+    if (!user) return undefined;
+    return onSnapshot(
+      collection(db, `users/${user.uid}/cart`),
+      (snapshot) => setCart(snapshot.docs.map((d) => ({ ...d.data(), orderId: d.id }))),
+      (error) => { console.error("Unable to read the cart", error); setFailed(true); },
+    );
   }, [user]);
+
+  const itemRef = (id) => doc(db, `users/${user.uid}/cart`, id);
+
   const changeQuantity = async (item, delta) => {
-    const nextQuantity = Math.max(1, (Number(item.quantity) || 1) + delta);
     try {
-      await setDoc(doc(db, `users/${user.uid}/cart`, item.orderId), { quantity: nextQuantity }, { merge: true });
+      await setDoc(itemRef(item.orderId), { quantity: Math.max(1, quantityOf(item) + delta) }, { merge: true });
     } catch (error) {
       console.error("Unable to update cart quantity", error);
       toast.error("Could not update quantity");
     }
   };
-  const removeProduct = async (id) => {
+
+  const removeItem = async (item) => {
+    const { orderId, ...saved } = item;
+    const ref = itemRef(orderId);
     try {
-      const cartRef = doc(db, `users/${user.uid}/cart`, id);
-      await deleteDoc(cartRef);
-      toast.success("Product Removed from Cart", { duration: 4000 });
-    } catch (err) {
-      console.log(err);
-      toast.error("Failed to Remove Product from Cart", { duration: 4000 });
+      await deleteDoc(ref);
+      toast((t) => (
+        <span className="bag-toast">
+          Removed from your bag
+          <button type="button" onClick={() => { toast.dismiss(t.id); setDoc(ref, saved).catch(() => toast.error("Could not put it back")); }}>Undo</button>
+        </span>
+      ), { duration: 5000 });
+    } catch (error) {
+      console.error("Unable to remove from cart", error);
+      toast.error("Could not remove that item");
     }
   };
-  const handleCheckout = async () => {
-    try {
-      const userRef = doc(db, "users", user.uid);
-        sessionStorage.removeItem("buyNow");
-      router.push(`/checkout`);
-      toggleCart();
-      return;
-      cart.map(async (item) => {
-        delete item.orderId;
-        console.log("actual order sent from cart to db is", item);
-        const docRef = await addDoc(collection(db, "orders"), {
-          ...item,
-          user: userRef,
-          status: "Order Requested",
-          date: new Date(),
-        });
-        await addDoc(collection(db, `users/${user.uid}/orders`), { docRef });
-        console.log(
-          "and the id of the doc sent to global order is ",
-          docRef.id
-        );
-        const cartCollectionRef = collection(db, `users/${user.uid}/cart`);
-        await deleteDoc(doc(cartCollectionRef, item.orderId));
-      });
-      alert("Purchase successful");
-    } catch (err) {
-      console.log(err);
-    }
+
+  const checkout = () => {
+    sessionStorage.removeItem("buyNow");
+    router.push("/checkout");
+    toggleCart();
   };
-  return (
-    <div
-      id="header"
-      className="d-flex flex-column h-100"
-      style={{ fontFamily: "Jost Variable" }}
-    >
-      <div className="cart-header">
-        <h4 className="fw-normal">Your Cart</h4>
-        <button className="close-button" onClick={toggleCart}>
-          &times;
-        </button>
-      </div>
-      <div id="mainContent" className="cart-content flex-grow-1 overflow-auto">
-        {cart.length > 0 ? (
-          cart.map((item) => (
-            <div className="m-1 d-flex" key={item.orderId}>
-              <div>
-                <img
-                  src={Array.isArray(item.photo) ? item.photo[0] : item.photo}
-                  style={{ height: "200px", width: "200px" }}
-                  alt="cart item photo"
-                />
-              </div>
-              <div className="ms-2">
-                <div className="fs-5 fw-normal">{item.title}</div>
-                <div className="fs-6">
-                  <p className="m-0" style={{ fontSize: "12px" }}>
-                    <span className="fw-medium"> Color:</span> {item.color}
-                  </p>
-                  <p className="m-0" style={{ fontSize: "12px" }}>
-                    <span className="fw-medium"> Size:</span> {item.size}
-                  </p>
-                  <p className="text-success m-0" style={{ fontSize: "12px" }}>
-                    In Stock
-                  </p>
-                  <p className="fs-6 fw-bold m-0">
-                    <sup>&#x20B9;</sup>
-                    {item.price} {Number(item.quantity) > 1 ? `× ${item.quantity}` : ""}
-                  </p>
-                  <div className="cart-action-container mt-2">
-                    <button
-                      className="delete-icon-btn"
-                      onClick={() => removeProduct(item.orderId)}
-                    >
-                      <DeleteIcon fontSize="medium" />
-                    </button>
-                    <button className="cart-action-btn" onClick={() => changeQuantity(item, -1)} aria-label="Decrease quantity">−</button>
-                    <p className="pt-3 px-1 quantity">{Number(item.quantity) || 1}</p>
-                    <button
-                      className="cart-action-btn text-success"
-                      onClick={() => changeQuantity(item, 1)}
-                    >
-                      +1
-                    </button>
+
+  const items = cart || [];
+  const count = items.reduce((total, item) => total + quantityOf(item), 0);
+  const subtotal = items.reduce((total, item) => total + (Number(item.price) || 0) * quantityOf(item), 0);
+
+  const message = (title, text, action) => (
+    <div className="bag-message">
+      <i className="bi bi-bag" aria-hidden="true" />
+      <h3>{title}</h3>
+      <p>{text}</p>
+      {action}
+    </div>
+  );
+
+  let body;
+  if (user === null) {
+    body = message("Sign in to see your bag", "Your bag is saved to your account", <Link href="/login" className="bag-primary" onClick={toggleCart}>Sign in</Link>);
+  } else if (failed) {
+    body = message("Your bag did not load", "Check your connection, then open it again");
+  } else if (cart === null) {
+    body = <p className="bag-loading" role="status">Loading your bag</p>;
+  } else if (!items.length) {
+    body = message("Your bag is empty", "Items you add will wait here", <Link href="/newArrivals" className="bag-primary" onClick={toggleCart}>Shop new arrivals</Link>);
+  } else {
+    body = (
+      <ul className="bag-list">
+        {items.map((item) => {
+          const quantity = quantityOf(item);
+          const photo = photoOf(item.photo);
+          const href = `/product/${item.productId || item.orderId}`;
+          return (
+            <li className="bag-card" key={item.orderId}>
+              <Link href={href} className="bag-photo" onClick={toggleCart} tabIndex={-1} aria-hidden="true">
+                {photo ? <img src={photo} alt="" /> : <i className="bi bi-image" />}
+              </Link>
+              <div className="bag-info">
+                <div className="bag-top">
+                  <div>
+                    <Link href={href} className="bag-title" onClick={toggleCart}>{item.title}</Link>
+                    <p className="bag-variant">{[item.color, item.size && `Size\u00a0${item.size}`].filter(Boolean).join(" · ")}</p>
                   </div>
+                  <p className="bag-price">
+                    {rupees((Number(item.price) || 0) * quantity)}
+                    {quantity > 1 && <small>{rupees(item.price)} each</small>}
+                  </p>
+                </div>
+                <div className="bag-controls">
+                  <div className="bag-stepper" role="group" aria-label={`Quantity of ${item.title}`}>
+                    <button type="button" onClick={() => changeQuantity(item, -1)} disabled={quantity <= 1} aria-label="Decrease quantity"><i className="bi bi-dash" aria-hidden="true" /></button>
+                    <b aria-live="polite">{quantity}</b>
+                    <button type="button" onClick={() => changeQuantity(item, 1)} aria-label="Increase quantity"><i className="bi bi-plus" aria-hidden="true" /></button>
+                  </div>
+                  <button type="button" className="bag-remove" onClick={() => removeItem(item)} aria-label={`Remove ${item.title}`}>Remove</button>
                 </div>
               </div>
-            </div>
-          ))
-        ) : (
-          <div>
-            <p className="fs-5 text-center">Your Cart is Empty</p>
-          </div>
-        )}
+            </li>
+          );
+        })}
+      </ul>
+    );
+  }
+
+  return (
+    <div className="bag">
+      <div className="bag-head">
+        <h2>Your bag{count > 0 && <span>{count} {count === 1 ? "item" : "items"}</span>}</h2>
+        <button type="button" className="bag-close" onClick={toggleCart} aria-label="Close bag"><i className="bi bi-x-lg" aria-hidden="true" /></button>
       </div>
-      {totalPrice > 0 && (
-        <div
-          id="navfooter"
-          className="d-flex p-3 bg-dark align-items-center position-sticky"
-        >
-          <p className="text-secondary fw-normal fs-4 mb-0">
-            Your Total is{" "}
-            <span className="fw-medium text-light">
-              <sup>&#x20B9;</sup>
-              {totalPrice}
-            </span>
-          </p>
-          <button
-            className="btn btn-primary fs-6 fw-medium rounded-0 ms-3"
-            onClick={handleCheckout}
-          >
-            Proceed to Checkout
-          </button>
+
+      <div className="bag-body">{body}</div>
+
+      {items.length > 0 && (
+        <div className="bag-foot">
+          <div className="bag-subtotal"><span>Subtotal</span><b>{rupees(subtotal)}</b></div>
+          <p>Shipping and coupons are applied at checkout</p>
+          <button type="button" className="bag-primary" onClick={checkout}>Checkout</button>
         </div>
       )}
     </div>

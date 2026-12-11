@@ -1,79 +1,45 @@
-.profile-ring-wrapper {
-  position: relative;
-  width: 240px;
-  /* height: 240px; */
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  /* margin-bottom: 20px; */
-}
+.prf{--ink:#1b1b1e;--text:#45483f;--muted:#6f7268;--line:#e5e2da;--field-line:#d6d1c6;--paper:#fbf9f5;--olive:#283618;--brass:#745b22;--ease:cubic-bezier(.22,1,.36,1);min-height:60vh;padding:48px 48px 80px;background:var(--paper);color:var(--ink);font-family:var(--store-sans)}
+.prf-loading{display:grid;place-items:center;font-size:14px;color:var(--muted)}
+.prf-inner{width:min(100%,1040px);margin:0 auto}
 
-.profile-ring-wrapper .profile-image {
-  width: 140px;
-  height: 140px;
-  border-radius: 50%;
-  object-fit: cover;
-  position: relative;
-  z-index: 4;
-  border: 4px solid white;
-  box-shadow: 0 0 8px rgba(0, 0, 0, 0.1);
-}
+.prf-head{display:flex;align-items:center;gap:20px;margin-bottom:32px}
+.prf-avatar{display:grid;place-items:center;flex:none;width:80px;height:80px;border-radius:50%;object-fit:cover;background:var(--olive);color:#fff;font:400 32px var(--store-serif)}
+.prf-head h1{margin:0;font:400 clamp(30px,3.6vw,44px)/1.15 var(--store-serif);overflow-wrap:anywhere}
+.prf-head>div{min-width:0}
 
-/* Rings */
-.ring {
-  position: absolute;
-  border-radius: 50%;
-  border: 2px dashed #bbb;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  animation: rotate 8s linear infinite;
-}
+.prf-grid{display:grid;grid-template-columns:7fr 5fr;gap:24px;align-items:start}
+.prf-links,.prf-card{border:1px solid var(--line);border-radius:4px;background:#fff}
 
-.ring1 {
-  width: 240px;
-  height: 240px;
-  border-color: #c29eff;
-  z-index: 1;
-  animation-duration: 10s;
-}
+/* Links */
+.prf-links{padding:0 24px}
+.prf-link{display:grid;grid-template-columns:24px 1fr 16px;align-items:center;gap:16px;width:100%;padding:20px 0;border:0;background:none;color:var(--ink);text-align:left;text-decoration:none;cursor:pointer;font-family:var(--store-sans)}
+.prf-link+.prf-link{border-top:1px solid var(--line)}
+.prf-link>i{font-size:18px;line-height:1;color:var(--muted)}
+.prf-link b{display:block;font:500 16px/24px var(--store-sans)}
+.prf-link small{display:block;font-size:13px;line-height:20px;color:var(--muted)}
+.prf-link>.prf-arrow{font-size:16px;color:var(--brass);transition:transform .16s var(--ease)}
+.prf-link:hover{color:var(--ink)}
+.prf-link:hover>.prf-arrow{transform:translateX(4px)}
 
-.ring2 {
-  width: 260px;
-  height: 260px;
-  border-color: #ffb3c1;
-  z-index: 2;
-  animation-duration: 15s;
-  animation-direction: reverse;
-}
+/* Details */
+.prf-card{padding:24px}
+.prf-card h2{margin:0 0 8px;font:400 22px/30px var(--store-serif)}
+.prf-card dl{margin:0 0 24px}
+.prf-card dl>div{padding:16px 0;border-bottom:1px solid var(--line)}
+.prf-card dt{display:flex;align-items:center;gap:8px;font:400 13px/20px var(--store-sans);color:var(--muted)}
+.prf-card dd{margin:4px 0 0;padding-left:24px;font-size:15px;line-height:22px;overflow-wrap:anywhere}
+.prf-card dt i{width:16px;font-size:14px;line-height:1}
+.prf-card dd.is-empty{color:var(--muted)}
+.prf-logout{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:44px;border:1px solid var(--field-line);border-radius:4px;background:#fff;color:var(--ink);font:500 14px var(--store-sans);cursor:pointer;transition:border-color .16s var(--ease),background-color .16s var(--ease)}
+.prf-logout:hover{border-color:var(--ink)}
 
-.ring3 {
-  width: 290px;
-  height: 290px;
-  border-color: #00d4ff;
-  z-index: 0;
-  animation-duration: 20s;
-}
+.prf-link:focus-visible,.prf-logout:focus-visible{outline:1.5px solid var(--olive);outline-offset:2px}
 
-/* Subtle Rotation */
-@keyframes rotate {
-  0% {
-    transform: translate(-50%, -50%) rotate(0deg);
-  }
-  100% {
-    transform: translate(-50%, -50%) rotate(360deg);
-  }
-}
-
-.card-profile-section{
-    border: 1px solid #dee2e6 ;
-      border-radius: 0.25rem;
-}
-
-@media (max-width: 768px) {
-  .card-profile-section {
-    border: none;
-    border-radius: 0;
-    padding: 0 12px;
-  }
+@media(max-width:860px){.prf-grid{grid-template-columns:1fr}}
+@media(max-width:600px){
+.prf{padding:24px 16px 48px}
+.prf-head{gap:16px;margin-bottom:24px}
+.prf-avatar{width:64px;height:64px;font-size:26px}
+.prf-links{padding:0 16px}
+.prf-card{padding:20px 16px}
 }

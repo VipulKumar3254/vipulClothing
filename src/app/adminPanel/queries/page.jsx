@@ -1,7 +1,7 @@
 "use client";
 
 import { Suspense, useEffect, useMemo, useState } from "react";
-import { collection, getDocs, query, orderBy, updateDoc, doc } from "firebase/firestore";
+import { collection, getDocs, updateDoc, doc } from "firebase/firestore";
 import { useSearchParams } from "next/navigation";
 import { db } from "@/firebaseConfig";
 import toast from "react-hot-toast";
@@ -15,8 +15,10 @@ function UserQueries() {
   const q = (useSearchParams().get("q") || "").trim().toLowerCase();
 
   useEffect(() => {
-    getDocs(query(collection(db, "concerns"), orderBy("timestamp", "desc")))
-      .then((snap) => setQueries(snap.docs.map((d) => ({ id: d.id, ...d.data(), solved: d.data().solved || false }))))
+    // Sorted here rather than with orderBy, which would hide messages saved without a timestamp.
+    const sentAt = (item) => item.timestamp?.toMillis?.() || 0;
+    getDocs(collection(db, "concerns"))
+      .then((snap) => setQueries(snap.docs.map((d) => ({ id: d.id, ...d.data(), solved: d.data().solved || false })).sort((a, b) => sentAt(b) - sentAt(a))))
       .catch((error) => { console.error("Error fetching user queries:", error); setQueries([]); });
   }, []);
 
