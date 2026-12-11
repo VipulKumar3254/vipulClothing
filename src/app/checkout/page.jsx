@@ -31,6 +31,12 @@ import {
 } from "firebase/firestore";
 import { useAccordionButton } from "react-bootstrap";
 
+// A cart item's photo is saved as one URL, but older items hold a list.
+const photoOf = (photo) => {
+  const first = Array.isArray(photo) ? photo[0] : photo;
+  return typeof first === "string" ? first : first?.url || "";
+};
+
 const Checkout = () => {
   const searchParams = useSearchParams();
   const mode = searchParams.get("mode"); // "buy-now" | "cart"
@@ -163,7 +169,7 @@ useEffect(() => {
  
   useEffect(() => {
     const effectiveSubtotal = subtotal - discount;
-    setShipping(effectiveSubtotal >= 599 ? 0 : 50);
+    setShipping(effectiveSubtotal > 999 ? 0 : 50);
   }, [subtotal, discount]);
 
   const handleChange = (e) => {
@@ -519,7 +525,7 @@ useEffect(() => {
                     <img
                       key={index}
                       className="m-1"
-                      src={item.photo[0]}
+                      src={photoOf(item.photo)}
                       alt={`Product ${index + 1}`}
                       style={{
                         width: "90px",
